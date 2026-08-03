@@ -1,0 +1,6 @@
+{
+  "name": "Kinetic Core Clicker",
+  "description": "A stylish, futuristic cosmic clicker game with tactile particle core, Web Audio sound effects, combo mechanics, skills, and ascension perks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

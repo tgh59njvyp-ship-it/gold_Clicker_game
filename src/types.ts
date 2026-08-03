@@ -1,0 +1,102 @@
+export type ThemeId = 'aurea' | 'aether' | 'cyberpunk' | 'gold' | 'violet' | 'emerald' | 'crimson';
+
+export interface ThemeConfig {
+  id: ThemeId;
+  name: string;
+  primary: string; // e.g. '#06b6d4'
+  secondary: string; // e.g. '#3b82f6'
+  accent: string; // e.g. '#22d3ee'
+  glow: string; // e.g. 'rgba(6, 182, 212, 0.5)'
+  bgGradient: string; // Tailwind class or inline css
+  cardBg: string;
+  borderColor: string;
+  particleColors: string[];
+}
+
+export type UpgradeCategory = 'click' | 'generator';
+
+export interface Upgrade {
+  id: string;
+  name: string;
+  description: string;
+  category: UpgradeCategory;
+  baseCost: number;
+  costMultiplier: number;
+  level: number;
+  baseOutput: number; // Base energy/sec or base energy/click
+  iconName: string;
+  unlockedAtTotalEnergy: number;
+}
+
+export interface Skill {
+  id: string;
+  name: string;
+  description: string;
+  duration: number; // in seconds
+  cooldown: number; // in seconds
+  iconName: string;
+  activeRemaining: number; // seconds remaining
+  cooldownRemaining: number; // seconds remaining
+  multiplierEffect: number;
+  unlocked: boolean;
+  unlockCost: number;
+}
+
+export interface AscensionPerk {
+  id: string;
+  name: string;
+  description: string;
+  level: number;
+  maxLevel: number;
+  costPerLevel: number; // Essence cost
+  multiplierPerLevel: number; // e.g. 0.25 = +25%
+  iconName: string;
+}
+
+export interface Achievement {
+  id: string;
+  title: string;
+  description: string;
+  category: 'clicks' | 'energy' | 'combos' | 'upgrades' | 'ascension';
+  target: number;
+  progress: number;
+  unlocked: boolean;
+  rewardEssence: number;
+  iconName: string;
+}
+
+export interface CelestialAnomaly {
+  id: string;
+  x: number; // percentage 10-90
+  y: number; // percentage 10-80
+  size: number;
+  reward: number;
+  type: 'frenzy' | 'burst' | 'essence';
+  duration: number; // seconds left to click
+}
+
+export interface GameStats {
+  totalClicks: number;
+  manualEnergyEarned: number;
+  passiveEnergyEarned: number;
+  maxCombo: number;
+  anomaliesCaught: number;
+  totalSupernovas: number;
+  playTimeSeconds: number;
+  gameStartedAt: number;
+}
+
+export interface GameSaveData {
+  energy: number;
+  totalEnergyEarned: number;
+  essence: number; // Ascension prestige currency
+  upgrades: Record<string, number>; // upgradeId -> level
+  skillsUnlocked: Record<string, boolean>; // skillId -> boolean
+  ascensionPerks: Record<string, number>; // perkId -> level
+  achievementsUnlocked: string[];
+  themeId: ThemeId;
+  soundEnabled: boolean;
+  musicEnabled: boolean;
+  stats: GameStats;
+  lastSaveTime: number;
+}
