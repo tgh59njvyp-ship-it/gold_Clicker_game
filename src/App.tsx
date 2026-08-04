@@ -5,6 +5,9 @@ import {
   INITIAL_SKILLS,
   INITIAL_ASCENSION_PERKS,
   INITIAL_ACHIEVEMENTS,
+  INITIAL_COSMIC_ARTIFACTS,
+  INITIAL_QUANTUM_RESEARCH,
+  INITIAL_INFINITY_UPGRADES,
 } from './data/gameData';
 import {
   ThemeId,
@@ -14,6 +17,9 @@ import {
   Achievement,
   GameStats,
   CelestialAnomaly,
+  CosmicArtifact,
+  QuantumResearch,
+  InfinityUpgrade,
 } from './types';
 import { sound } from './utils/audio';
 import { formatNumber } from './utils/format';
@@ -23,6 +29,9 @@ import { NavigationTabs, TabType } from './components/NavigationTabs';
 import { CoreCanvas } from './components/CoreCanvas';
 import { UpgradesView } from './components/UpgradesView';
 import { SkillsView } from './components/SkillsView';
+import { ResearchView } from './components/ResearchView';
+import { ArtifactsView } from './components/ArtifactsView';
+import { InfinityView } from './components/InfinityView';
 import { AscensionView } from './components/AscensionView';
 import { AchievementsView } from './components/AchievementsView';
 import { AnomalyOverlay } from './components/AnomalyOverlay';
@@ -43,6 +52,14 @@ export default function App() {
   const [skills, setSkills] = useState<Skill[]>(INITIAL_SKILLS);
   const [perks, setPerks] = useState<AscensionPerk[]>(INITIAL_ASCENSION_PERKS);
   const [achievements, setAchievements] = useState<Achievement[]>(INITIAL_ACHIEVEMENTS);
+  const [artifacts, setArtifacts] = useState<CosmicArtifact[]>(INITIAL_COSMIC_ARTIFACTS);
+  const [researchList, setResearchList] = useState<QuantumResearch[]>(INITIAL_QUANTUM_RESEARCH);
+  const [infinities1, setInfinities1] = useState<number>(0);
+  const [infinities2, setInfinities2] = useState<number>(0);
+  const [infinities3, setInfinities3] = useState<number>(0);
+  const [infinitiesOmega, setInfinitiesOmega] = useState<number>(0);
+  const [infinityUpgrades, setInfinityUpgrades] = useState<InfinityUpgrade[]>(INITIAL_INFINITY_UPGRADES);
+  const [autoBuyerEnabled, setAutoBuyerEnabled] = useState<boolean>(false);
 
   const [themeId, setThemeId] = useState<ThemeId>('aurea');
   const [language, setLanguage] = useState<Language>('ja');
@@ -81,22 +98,94 @@ export default function App() {
       }
     });
 
+    // Quantum Research: Dark Matter Theory (+50%/level to base output)
+    const darkMatterRes = researchList.find((r) => r.id === 'research_dark_matter');
+    if (darkMatterRes && darkMatterRes.level > 0) {
+      basePower *= (1 + darkMatterRes.level * darkMatterRes.multiplierPerLevel);
+    }
+
+    // Quantum Research: Quantum Tap Matrix (+5% of total base passive per level to tap)
+    const hyperTapsRes = researchList.find((r) => r.id === 'research_hyper_taps');
+    if (hyperTapsRes && hyperTapsRes.level > 0) {
+      let basePassive = 0;
+      upgrades.forEach((u) => {
+        if (u.category === 'generator') basePassive += u.level * u.baseOutput;
+      });
+      basePower += Math.floor(basePassive * hyperTapsRes.level * hyperTapsRes.multiplierPerLevel);
+    }
+
+    // Infinity Genesis: Add 10% of base passive to base tap power if unlocked
+    const infinityGenesisPerk = perks.find((p) => p.id === 'perk_infinity_genesis');
+    if (infinityGenesisPerk && infinityGenesisPerk.level > 0) {
+      let basePassive = 0;
+      upgrades.forEach((u) => {
+        if (u.category === 'generator') basePassive += u.level * u.baseOutput;
+      });
+      basePower += Math.floor(basePassive * 0.10);
+    }
+
     const coreGenesisPerk = perks.find((p) => p.id === 'perk_core_ignition');
     const coreMult = 1 + (coreGenesisPerk ? coreGenesisPerk.level * coreGenesisPerk.multiplierPerLevel : 0);
 
     const kineticPerk = perks.find((p) => p.id === 'perk_kinetic_efficiency');
     const perkMult = 1 + (kineticPerk ? kineticPerk.level * kineticPerk.multiplierPerLevel : 0);
 
+    const hyperNovaPerk = perks.find((p) => p.id === 'perk_hyper_nova');
+    const hyperMult = 1 + (hyperNovaPerk ? hyperNovaPerk.level * hyperNovaPerk.multiplierPerLevel : 0);
+
     const overlordPerk = perks.find((p) => p.id === 'perk_overlord_singularity');
     const overlordMult = overlordPerk ? Math.pow(2, overlordPerk.level) : 1;
 
-    const essenceMult = 1 + essence * 0.10; // +10% per Essence
+    const omegaPerk = perks.find((p) => p.id === 'perk_omega_multiverse');
+    const omegaMult = omegaPerk ? Math.pow(3, omegaPerk.level) : 1;
+
+    // Artifact: Stardust Catalyst Gem (+5% per essence extra)
+    const stardustGemArt = artifacts.find((a) => a.id === 'artifact_stardust_gem' && a.unlocked);
+    const extraStardust = stardustGemArt ? 0.05 : 0;
+
+    // Essence multiplier with Stardust Catalyst boost
+    const stardustCatPerk = perks.find((p) => p.id === 'perk_stardust_magnet');
+    const essencePerPiece = 0.10 + (stardustCatPerk ? stardustCatPerk.level * 0.03 : 0) + extraStardust;
+    const essenceMult = 1 + essence * essencePerPiece;
 
     const overdriveSkill = skills.find((s) => s.id === 'skill_overdrive');
-    const skillMult = overdriveSkill && overdriveSkill.activeRemaining > 0 ? overdriveSkill.multiplierEffect : 1;
+    const warpDrivePerk = perks.find((p) => p.id === 'perk_warp_drive');
+    const warpMult = 1 + (warpDrivePerk ? warpDrivePerk.level * 0.25 : 0);
 
-    return Math.floor(basePower * coreMult * perkMult * overlordMult * essenceMult * skillMult);
-  }, [upgrades, perks, essence, skills]);
+    const skillMult = overdriveSkill && overdriveSkill.activeRemaining > 0
+      ? overdriveSkill.multiplierEffect * warpMult
+      : 1;
+
+    // Artifact: Chrono Compass (+50% all power)
+    const chronoArt = artifacts.find((a) => a.id === 'artifact_chrono_compass' && a.unlocked);
+    const chronoMult = chronoArt ? 1.5 : 1.0;
+
+    // Artifact: Omega Hypercube (2x total final power)
+    const omegaCubeArt = artifacts.find((a) => a.id === 'artifact_omega_cube' && a.unlocked);
+    const omegaCubeMult = omegaCubeArt ? 2.0 : 1.0;
+
+    // Infinity Tier Multipliers
+    const inf1Mult = 1 + infinities1 * 0.2;
+    const inf2Mult = 1 + infinities2 * 2.0;
+    const inf3Mult = 1 + infinities3 * 20.0;
+    const infOmegaMult = 1 + infinitiesOmega * 200.0;
+
+    const overclockUp = infinityUpgrades.find((u) => u.id === 'inf_upgrade_overclock');
+    const overclockMult = 1 + (overclockUp ? overclockUp.level * overclockUp.multiplierPerLevel : 0);
+
+    const hyperExpUp = infinityUpgrades.find((u) => u.id === 'inf_upgrade_hyper_exponent');
+    const expBonus = hyperExpUp ? hyperExpUp.level * 0.05 : 0;
+
+    let total = Math.floor(
+      basePower * coreMult * perkMult * hyperMult * overlordMult * omegaMult * essenceMult * skillMult * chronoMult * omegaCubeMult * inf1Mult * inf2Mult * inf3Mult * infOmegaMult * overclockMult
+    );
+
+    if (expBonus > 0 && total > 1) {
+      total = Math.floor(Math.pow(total, 1 + expBonus));
+    }
+
+    return total;
+  }, [upgrades, perks, essence, skills, researchList, artifacts, infinities1, infinities2, infinities3, infinitiesOmega, infinityUpgrades]);
 
   const getPassivePerSec = useCallback(() => {
     let basePassive = 0;
@@ -106,22 +195,76 @@ export default function App() {
       }
     });
 
+    // Quantum Research: Dark Matter Theory (+50%/level to base output)
+    const darkMatterRes = researchList.find((r) => r.id === 'research_dark_matter');
+    if (darkMatterRes && darkMatterRes.level > 0) {
+      basePassive *= (1 + darkMatterRes.level * darkMatterRes.multiplierPerLevel);
+    }
+
     const coreGenesisPerk = perks.find((p) => p.id === 'perk_core_ignition');
     const coreMult = 1 + (coreGenesisPerk ? coreGenesisPerk.level * coreGenesisPerk.multiplierPerLevel : 0);
 
     const starPerk = perks.find((p) => p.id === 'perk_star_knowledge');
     const perkMult = 1 + (starPerk ? starPerk.level * starPerk.multiplierPerLevel : 0);
 
+    const astralResPerk = perks.find((p) => p.id === 'perk_astral_resonance');
+    const astralMult = 1 + (astralResPerk ? astralResPerk.level * astralResPerk.multiplierPerLevel : 0);
+
+    const passiveCritPerk = perks.find((p) => p.id === 'perk_passive_crit');
+    const passiveCritMult = 1 + (passiveCritPerk ? passiveCritPerk.level * 0.15 : 0);
+
     const overlordPerk = perks.find((p) => p.id === 'perk_overlord_singularity');
     const overlordMult = overlordPerk ? Math.pow(2, overlordPerk.level) : 1;
 
-    const essenceMult = 1 + essence * 0.10;
+    const omegaPerk = perks.find((p) => p.id === 'perk_omega_multiverse');
+    const omegaMult = omegaPerk ? Math.pow(3, omegaPerk.level) : 1;
+
+    // Artifact: Stardust Catalyst Gem (+5% per essence extra)
+    const stardustGemArt = artifacts.find((a) => a.id === 'artifact_stardust_gem' && a.unlocked);
+    const extraStardust = stardustGemArt ? 0.05 : 0;
+
+    const stardustCatPerk = perks.find((p) => p.id === 'perk_stardust_magnet');
+    const essencePerPiece = 0.10 + (stardustCatPerk ? stardustCatPerk.level * 0.03 : 0) + extraStardust;
+    const essenceMult = 1 + essence * essencePerPiece;
 
     const novaSkill = skills.find((s) => s.id === 'skill_novaburst');
-    const skillMult = novaSkill && novaSkill.activeRemaining > 0 ? novaSkill.multiplierEffect : 1;
+    const warpDrivePerk = perks.find((p) => p.id === 'perk_warp_drive');
+    const warpMult = 1 + (warpDrivePerk ? warpDrivePerk.level * 0.25 : 0);
 
-    return Math.floor(basePassive * coreMult * perkMult * overlordMult * essenceMult * skillMult);
-  }, [upgrades, perks, essence, skills]);
+    const skillMult = novaSkill && novaSkill.activeRemaining > 0
+      ? novaSkill.multiplierEffect * warpMult
+      : 1;
+
+    // Artifact: Chrono Compass (+50% all power)
+    const chronoArt = artifacts.find((a) => a.id === 'artifact_chrono_compass' && a.unlocked);
+    const chronoMult = chronoArt ? 1.5 : 1.0;
+
+    // Artifact: Omega Hypercube (2x total final power)
+    const omegaCubeArt = artifacts.find((a) => a.id === 'artifact_omega_cube' && a.unlocked);
+    const omegaCubeMult = omegaCubeArt ? 2.0 : 1.0;
+
+    // Infinity Tier Multipliers
+    const inf1Mult = 1 + infinities1 * 0.2;
+    const inf2Mult = 1 + infinities2 * 2.0;
+    const inf3Mult = 1 + infinities3 * 20.0;
+    const infOmegaMult = 1 + infinitiesOmega * 200.0;
+
+    const overclockUp = infinityUpgrades.find((u) => u.id === 'inf_upgrade_overclock');
+    const overclockMult = 1 + (overclockUp ? overclockUp.level * overclockUp.multiplierPerLevel : 0);
+
+    const hyperExpUp = infinityUpgrades.find((u) => u.id === 'inf_upgrade_hyper_exponent');
+    const expBonus = hyperExpUp ? hyperExpUp.level * 0.05 : 0;
+
+    let total = Math.floor(
+      basePassive * coreMult * perkMult * astralMult * passiveCritMult * overlordMult * omegaMult * essenceMult * skillMult * chronoMult * omegaCubeMult * inf1Mult * inf2Mult * inf3Mult * infOmegaMult * overclockMult
+    );
+
+    if (expBonus > 0 && total > 1) {
+      total = Math.floor(Math.pow(total, 1 + expBonus));
+    }
+
+    return total;
+  }, [upgrades, perks, essence, skills, researchList, artifacts, infinities1, infinities2, infinities3, infinitiesOmega, infinityUpgrades]);
 
   const getComboMultiplier = useCallback(() => {
     const heatPerk = perks.find((p) => p.id === 'perk_heat_retention');
@@ -134,6 +277,13 @@ export default function App() {
     let chance = 0.05 + (critPerk ? critPerk.level * 0.05 : 0);
     let mult = 2.0 + (critPerk ? critPerk.level * 0.5 : 0);
 
+    // Artifact: Singularity Core (+10% Crit Chance, +100% Crit Mult)
+    const singCoreArt = artifacts.find((a) => a.id === 'artifact_singularity_core' && a.unlocked);
+    if (singCoreArt) {
+      chance += 0.10;
+      mult += 1.0;
+    }
+
     const quantumSkill = skills.find((s) => s.id === 'skill_quantum_surge');
     if (quantumSkill && quantumSkill.activeRemaining > 0) {
       chance = 1.0; // 100% crit guarantee
@@ -141,7 +291,7 @@ export default function App() {
     }
 
     return { chance, mult };
-  }, [perks, skills]);
+  }, [perks, skills, artifacts]);
 
   // --- Initialize & Load Save State ---
   useEffect(() => {
@@ -152,6 +302,19 @@ export default function App() {
         setEnergy(data.energy || 0);
         setTotalEnergyEarned(data.totalEnergyEarned || 0);
         setEssence(data.essence || 0);
+        if (data.infinities1 !== undefined) setInfinities1(data.infinities1);
+        if (data.infinities2 !== undefined) setInfinities2(data.infinities2);
+        if (data.infinities3 !== undefined) setInfinities3(data.infinities3);
+        if (data.infinitiesOmega !== undefined) setInfinitiesOmega(data.infinitiesOmega);
+
+        if (data.infinityUpgrades) {
+          setInfinityUpgrades((prev) =>
+            prev.map((iu) => ({
+              ...iu,
+              level: data.infinityUpgrades![iu.id] ?? iu.level,
+            }))
+          );
+        }
         setThemeId(data.themeId || 'aurea');
         setLanguage(data.language || 'ja');
         setSoundEnabled(data.soundEnabled ?? true);
@@ -202,6 +365,30 @@ export default function App() {
           );
         }
 
+        // Restore artifacts
+        if (data.artifactsUnlocked) {
+          setArtifacts((prev) =>
+            prev.map((art) => ({
+              ...art,
+              unlocked: data.artifactsUnlocked[art.id] ?? art.unlocked,
+            }))
+          );
+        }
+
+        // Restore research
+        if (data.researchLevels) {
+          setResearchList((prev) =>
+            prev.map((r) => ({
+              ...r,
+              level: data.researchLevels[r.id] ?? r.level,
+            }))
+          );
+        }
+
+        if (data.autoBuyerEnabled !== undefined) {
+          setAutoBuyerEnabled(data.autoBuyerEnabled);
+        }
+
         // Offline earnings check
         if (data.lastSaveTime) {
           const now = Date.now();
@@ -243,13 +430,30 @@ export default function App() {
 
       const unlockedAchievementIds = achievements.filter((a) => a.unlocked).map((a) => a.id);
 
+      const artifactsUnlockedMap: Record<string, boolean> = {};
+      artifacts.forEach((art) => (artifactsUnlockedMap[art.id] = art.unlocked));
+
+      const researchLevelsMap: Record<string, number> = {};
+      researchList.forEach((r) => (researchLevelsMap[r.id] = r.level));
+
+      const infinityUpgradesMap: Record<string, number> = {};
+      infinityUpgrades.forEach((iu) => (infinityUpgradesMap[iu.id] = iu.level));
+
       const saveData = {
         energy,
         totalEnergyEarned,
         essence,
+        infinities1,
+        infinities2,
+        infinities3,
+        infinitiesOmega,
+        infinityUpgrades: infinityUpgradesMap,
         upgrades: upgradeLevels,
         skillsUnlocked: skillUnlockedMap,
         ascensionPerks: perkLevels,
+        artifactsUnlocked: artifactsUnlockedMap,
+        researchLevels: researchLevelsMap,
+        autoBuyerEnabled,
         achievementsUnlocked: unlockedAchievementIds,
         themeId,
         language,
@@ -263,7 +467,7 @@ export default function App() {
     }, 3000);
 
     return () => clearInterval(saveInterval);
-  }, [energy, totalEnergyEarned, essence, upgrades, skills, perks, achievements, themeId, language, soundEnabled, musicEnabled, stats]);
+  }, [energy, totalEnergyEarned, essence, infinities1, infinities2, infinities3, infinitiesOmega, infinityUpgrades, upgrades, skills, perks, artifacts, researchList, autoBuyerEnabled, achievements, themeId, language, soundEnabled, musicEnabled, stats]);
 
   // --- Main Tick Game Loop (100ms precision) ---
   useEffect(() => {
@@ -402,7 +606,7 @@ export default function App() {
   // --- Actions & Handlers ---
   const handleBuyUpgrade = (upgradeId: string, quantity: number) => {
     const upgrade = upgrades.find((u) => u.id === upgradeId);
-    if (!upgrade) return;
+    if (!upgrade || quantity <= 0) return;
 
     let totalCost = 0;
     let currentCost = upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.level);
@@ -419,6 +623,117 @@ export default function App() {
       sound.playUpgradeSound();
     }
   };
+
+  const handleBuyArtifact = (artifactId: string) => {
+    const art = artifacts.find((a) => a.id === artifactId);
+    if (!art || art.unlocked || essence < art.costEssence) return;
+
+    setEssence((prev) => prev - art.costEssence);
+    setArtifacts((prev) =>
+      prev.map((a) => (a.id === artifactId ? { ...a, unlocked: true } : a))
+    );
+    sound.playAnomalySound();
+  };
+
+  const handleBuyResearch = (researchId: string) => {
+    const resItem = researchList.find((r) => r.id === researchId);
+    if (!resItem) return;
+    const cost = Math.floor(resItem.baseCost * Math.pow(resItem.costMultiplier, resItem.level));
+    if (energy < cost) return;
+
+    setEnergy((prev) => prev - cost);
+    setResearchList((prev) =>
+      prev.map((r) => (r.id === researchId ? { ...r, level: r.level + 1 } : r))
+    );
+    sound.playUpgradeSound();
+  };
+
+  const handleBreakInfinity = (tier: 1 | 2 | 3) => {
+    sound.playSupernovaSound();
+    if (tier === 1) {
+      if (energy < 1e12) return;
+      const gained = Math.max(1, Math.floor(Math.pow(energy / 1e12, 0.35)));
+      setInfinities1((prev) => prev + gained);
+      setEnergy(0);
+    } else if (tier === 2) {
+      if (infinities1 < 1e6) return;
+      const gained = Math.max(1, Math.floor(Math.pow(infinities1 / 1e6, 0.35)));
+      setInfinities2((prev) => prev + gained);
+      setInfinities1(0);
+    } else if (tier === 3) {
+      if (infinities2 < 1e6) return;
+      const gained = Math.max(1, Math.floor(Math.pow(infinities2 / 1e6, 0.35)));
+      setInfinities3((prev) => prev + gained);
+      setInfinities2(0);
+    }
+  };
+
+  const handleBuyInfinityUpgrade = (upgradeId: string) => {
+    const upgrade = infinityUpgrades.find((iu) => iu.id === upgradeId);
+    if (!upgrade) return;
+
+    if (upgrade.maxLevel !== undefined && upgrade.level >= upgrade.maxLevel) return;
+
+    const cost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.level));
+
+    if (upgrade.currencyType === 'infinity1') {
+      if (infinities1 < cost) return;
+      setInfinities1((prev) => prev - cost);
+    } else if (upgrade.currencyType === 'infinity2') {
+      if (infinities2 < cost) return;
+      setInfinities2((prev) => prev - cost);
+    } else if (upgrade.currencyType === 'infinity3') {
+      if (infinities3 < cost) return;
+      setInfinities3((prev) => prev - cost);
+    }
+
+    setInfinityUpgrades((prev) =>
+      prev.map((iu) => (iu.id === upgradeId ? { ...iu, level: iu.level + 1 } : iu))
+    );
+    sound.playUpgradeSound();
+  };
+
+  // Passive Infinity Cascade & Auto-Break Loop
+  useEffect(() => {
+    const infInterval = setInterval(() => {
+      // Omega Loop: Generate ∞² passively per second
+      const omegaLoopUp = infinityUpgrades.find((iu) => iu.id === 'inf_upgrade_omega_loop');
+      if (omegaLoopUp && omegaLoopUp.level > 0) {
+        setInfinities2((prev) => prev + omegaLoopUp.level);
+      }
+
+      // Auto Break Infinity: Trigger when threshold reached
+      const autoBreakUp = infinityUpgrades.find((iu) => iu.id === 'inf_upgrade_autobreak');
+      if (autoBreakUp && autoBreakUp.level > 0 && energy >= 1e12) {
+        handleBreakInfinity(1);
+      }
+    }, 1000);
+
+    return () => clearInterval(infInterval);
+  }, [infinityUpgrades, energy]);
+
+  // Auto-buyer loop effect
+  useEffect(() => {
+    if (!autoBuyerEnabled) return;
+    const autoInterval = setInterval(() => {
+      let cheapestUpgrade: Upgrade | null = null;
+      let minCost = Infinity;
+
+      upgrades.forEach((u) => {
+        const cost = u.baseCost * Math.pow(u.costMultiplier, u.level);
+        if (cost <= energy && cost < minCost) {
+          minCost = cost;
+          cheapestUpgrade = u;
+        }
+      });
+
+      if (cheapestUpgrade) {
+        handleBuyUpgrade((cheapestUpgrade as Upgrade).id, 1);
+      }
+    }, 450);
+
+    return () => clearInterval(autoInterval);
+  }, [autoBuyerEnabled, energy, upgrades]);
 
   const handleUnlockSkill = (skillId: string) => {
     const skill = skills.find((s) => s.id === skillId);
@@ -493,7 +808,14 @@ export default function App() {
   const handleTriggerSupernova = () => {
     const essencePerk = perks.find((p) => p.id === 'perk_essence_affinity');
     const essenceMult = 1 + (essencePerk ? essencePerk.level * essencePerk.multiplierPerLevel : 0);
-    const pendingEssence = Math.floor(Math.pow(totalEnergyEarned / 100000, 0.4) * essenceMult);
+
+    // Quantum Research: Singularity Harvest (+25% Essence / level)
+    const singHarvestRes = researchList.find((r) => r.id === 'research_singularity_harvest');
+    const researchEssenceMult = 1 + (singHarvestRes ? singHarvestRes.level * singHarvestRes.multiplierPerLevel : 0);
+
+    const pendingEssence = Math.floor(
+      Math.pow(totalEnergyEarned / 100000, 0.4) * essenceMult * researchEssenceMult
+    );
     if (pendingEssence <= 0) return;
 
     sound.playSupernovaSound();
@@ -827,10 +1149,47 @@ export default function App() {
                   theme={theme}
                   energy={energy}
                   upgrades={upgrades}
+                  autoBuyerEnabled={autoBuyerEnabled}
                   language={language}
                   onBuyUpgrade={handleBuyUpgrade}
+                  onToggleAutoBuyer={() => setAutoBuyerEnabled((prev) => !prev)}
                 />
               </div>
+            )}
+
+            {activeTab === 'research' && (
+              <ResearchView
+                theme={theme}
+                energy={energy}
+                researchList={researchList}
+                language={language}
+                onBuyResearch={handleBuyResearch}
+              />
+            )}
+
+            {activeTab === 'artifacts' && (
+              <ArtifactsView
+                theme={theme}
+                essence={essence}
+                artifacts={artifacts}
+                language={language}
+                onBuyArtifact={handleBuyArtifact}
+              />
+            )}
+
+            {activeTab === 'infinity' && (
+              <InfinityView
+                theme={theme}
+                energy={energy}
+                infinities1={infinities1}
+                infinities2={infinities2}
+                infinities3={infinities3}
+                infinitiesOmega={infinitiesOmega}
+                infinityUpgrades={infinityUpgrades}
+                language={language}
+                onBreakInfinity={handleBreakInfinity}
+                onBuyInfinityUpgrade={handleBuyInfinityUpgrade}
+              />
             )}
 
             {activeTab === 'skills' && (

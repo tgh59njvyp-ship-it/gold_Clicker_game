@@ -1,54 +1,33 @@
 import React, { useState } from 'react';
 import * as LucideIcons from 'lucide-react';
-import { Upgrade, UpgradeCategory, ThemeConfig } from '../types';
+import { Upgrade, UpgradeCategory, ThemeConfig, BuyMode } from '../types';
 import { formatNumber } from '../utils/format';
 import { Language, TRANSLATIONS, getItemText } from '../utils/i18n';
+import { getBulkCost, getMaxAffordableLevels } from '../utils/calc';
 
 interface UpgradesViewProps {
   theme: ThemeConfig;
   energy: number;
   upgrades: Upgrade[];
+  autoBuyerEnabled?: boolean;
   language?: Language;
   onBuyUpgrade: (upgradeId: string, quantity: number) => void;
+  onToggleAutoBuyer?: () => void;
 }
 
 export const UpgradesView: React.FC<UpgradesViewProps> = ({
   theme,
   energy,
   upgrades,
+  autoBuyerEnabled = false,
   language = 'ja',
   onBuyUpgrade,
+  onToggleAutoBuyer,
 }) => {
   const [activeCategory, setActiveCategory] = useState<'all' | UpgradeCategory>('all');
-  const [buyMultiplier, setBuyMultiplier] = useState<number>(1);
+  const [buyMode, setBuyMode] = useState<BuyMode>(1);
 
   const t = TRANSLATIONS[language];
-
-  // Helper to calculate total cost for buying N levels
-  const calculateTotalCost = (upgrade: Upgrade, qty: number): number => {
-    let cost = 0;
-    let currentLevelCost = upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.level);
-    for (let i = 0; i < qty; i++) {
-      cost += currentLevelCost;
-      currentLevelCost *= upgrade.costMultiplier;
-    }
-    return cost;
-  };
-
-  // Helper to calculate MAX affordable quantity
-  const calculateMaxQty = (upgrade: Upgrade): number => {
-    let qty = 0;
-    let currentLevelCost = upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.level);
-    let remainingEnergy = energy;
-
-    while (remainingEnergy >= currentLevelCost) {
-      remainingEnergy -= currentLevelCost;
-      qty++;
-      currentLevelCost *= upgrade.costMultiplier;
-      if (qty >= 1000) break; // safety bound
-    }
-    return Math.max(1, qty);
-  };
 
   const filteredUpgrades = upgrades.filter((u) => {
     if (activeCategory === 'all') return true;
@@ -93,33 +72,58 @@ export const UpgradesView: React.FC<UpgradesViewProps> = ({
           </button>
         </div>
 
-        {/* Quantity Toggle (1x, 10x, 100x) */}
-        <div className="flex items-center gap-0.5 bg-[#121212]/90 p-1 rounded-xl border border-white/10 text-xs font-serif shrink-0">
-          {[1, 10, 100].map((qty) => (
+        {/* Quantity Toggle (1x, 10x, 100x, MAX) & AutoBuyer Switch */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-0.5 bg-[#121212]/90 p-1 rounded-xl border border-white/10 text-xs font-serif">
+            {([1, 10, 100, 'max'] as BuyMode[]).map((mode) => (
+              <button
+                key={mode.toString()}
+                onClick={() => setBuyMode(mode)}
+                className={`px-2 py-0.5 rounded-md transition-colors font-mono ${
+                  buyMode === mode
+                    ? 'bg-[#d4af37] text-black font-bold shadow'
+                    : 'text-neutral-400 hover:text-neutral-200'
+                }`}
+              >
+                {mode === 'max' ? 'MAX' : `x${mode}`}
+              </button>
+            ))}
+          </div>
+
+          {/* Auto-Buyer Toggle Button */}
+          {onToggleAutoBuyer && (
             <button
-              key={qty}
-              onClick={() => setBuyMultiplier(qty)}
-              className={`px-2 py-0.5 rounded-md transition-colors ${
-                buyMultiplier === qty
-                  ? 'bg-[#d4af37]/20 text-[#f3e5ab] border border-[#d4af37]/40'
-                  : 'text-neutral-400 hover:text-neutral-200'
+              onClick={onToggleAutoBuyer}
+              className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-serif font-bold transition-all flex items-center gap-1.5 ${
+                autoBuyerEnabled
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50 shadow-md shadow-emerald-500/20'
+                  : 'bg-black/60 text-neutral-400 border-white/10 hover:text-white'
               }`}
+              title={language === 'ja' ? '自動購入エンジン (安価な強化を自動購入)' : 'Auto Buyer'}
             >
-              x{qty}
+              <LucideIcons.Bot size={13} className={autoBuyerEnabled ? 'animate-bounce text-emerald-400' : ''} />
+              <span>{autoBuyerEnabled ? 'AUTO ON' : 'AUTO OFF'}</span>
             </button>
-          ))}
+          )}
         </div>
       </div>
 
       {/* Upgrades List */}
       <div className="flex flex-col gap-2.5 flex-1 min-h-0 overflow-y-auto pr-1">
         {filteredUpgrades.map((upgrade) => {
-          const qtyToBuy = buyMultiplier === -1 ? calculateMaxQty(upgrade) : buyMultiplier;
-          const cost = calculateTotalCost(upgrade, qtyToBuy);
-          const canAfford = energy >= cost;
+          let qtyToBuy = 1;
+          if (buyMode === 'max') {
+            qtyToBuy = getMaxAffordableLevels(upgrade, energy);
+          } else {
+            qtyToBuy = buyMode;
+          }
 
-          // Progress percentage towards buying
-          const progressPct = Math.min(100, Math.floor((energy / cost) * 100));
+          const cost = getBulkCost(upgrade, Math.max(1, qtyToBuy));
+          const canAfford = energy >= cost && qtyToBuy > 0;
+
+          // Progress percentage towards buying single level
+          const singleCost = upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.level);
+          const progressPct = Math.min(100, Math.floor((energy / singleCost) * 100));
 
           // Get Icon dynamically
           const IconComponent =
@@ -189,7 +193,7 @@ export const UpgradesView: React.FC<UpgradesViewProps> = ({
 
               {/* Buy Action Button */}
               <button
-                onClick={() => onBuyUpgrade(upgrade.id, qtyToBuy)}
+                onClick={() => onBuyUpgrade(upgrade.id, Math.max(1, qtyToBuy))}
                 disabled={!canAfford}
                 className={`shrink-0 px-3 sm:px-4 py-2 rounded-lg text-xs font-serif transition-all duration-150 flex flex-col items-center justify-center min-w-[76px] sm:min-w-[92px] border ${
                   canAfford
@@ -197,8 +201,10 @@ export const UpgradesView: React.FC<UpgradesViewProps> = ({
                     : 'bg-white/5 text-neutral-500 border-white/5 cursor-not-allowed'
                 }`}
               >
-                <span className="uppercase tracking-wider text-[11px]">{t.buyBtn} {buyMultiplier > 1 ? `x${qtyToBuy}` : ''}</span>
-                <span className="text-[10px] font-bold">
+                <span className="uppercase tracking-wider text-[11px]">
+                  {t.buyBtn} {buyMode === 'max' ? `(${qtyToBuy})` : qtyToBuy > 1 ? `x${qtyToBuy}` : ''}
+                </span>
+                <span className="text-[10px] font-bold font-mono">
                   {formatNumber(cost)}
                 </span>
               </button>

@@ -90,13 +90,60 @@ export interface GameStats {
   gameStartedAt: number;
 }
 
+export interface CosmicArtifact {
+  id: string;
+  name: string;
+  description: string;
+  costEssence: number;
+  unlocked: boolean;
+  effectType: 'all_power' | 'tap_crit' | 'combo_save' | 'passive_boost' | 'anomaly_frequency';
+  effectValue: number; // multiplier or bonus
+  iconName: string;
+}
+
+export interface QuantumResearch {
+  id: string;
+  name: string;
+  description: string;
+  baseCost: number;
+  costMultiplier: number;
+  level: number;
+  multiplierPerLevel: number;
+  iconName: string;
+  effectType: 'global_multiplier' | 'auto_clicker' | 'essence_multiplier' | 'skill_cooldown';
+}
+
+export interface InfinityUpgrade {
+  id: string;
+  name: string;
+  description: string;
+  currencyType: 'infinity1' | 'infinity2' | 'infinity3'; // ∞, ∞², ∞³
+  baseCost: number;
+  costMultiplier: number;
+  level: number;
+  maxLevel?: number;
+  multiplierPerLevel: number;
+  iconName: string;
+  effectType: 'energy_mult' | 'auto_break' | 'exponent_boost' | 'gen_inf1' | 'gen_inf2';
+}
+
+export type BuyMode = 1 | 10 | 100 | 'max';
+
 export interface GameSaveData {
   energy: number;
   totalEnergyEarned: number;
   essence: number; // Ascension prestige currency
+  infinities1?: number; // ∞ (Tier 1 Infinity count)
+  infinities2?: number; // ∞² (Tier 2 Infinity Infinities count)
+  infinities3?: number; // ∞³ (Tier 3 Hyper Infinities count)
+  infinitiesOmega?: number; // ∞^∞ (Omega Singularity count)
+  infinityUpgrades?: Record<string, number>; // upgradeId -> level
   upgrades: Record<string, number>; // upgradeId -> level
   skillsUnlocked: Record<string, boolean>; // skillId -> boolean
   ascensionPerks: Record<string, number>; // perkId -> level
+  artifactsUnlocked?: Record<string, boolean>; // artifactId -> unlocked
+  researchLevels?: Record<string, number>; // researchId -> level
+  autoBuyerEnabled?: boolean;
   achievementsUnlocked: string[];
   themeId: ThemeId;
   soundEnabled: boolean;

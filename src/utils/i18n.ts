@@ -5,6 +5,9 @@ export interface TranslationDictionary {
   tabCore: string;
   tabUpgrades: string;
   tabSkills: string;
+  tabResearch: string;
+  tabArtifacts: string;
+  tabInfinity: string;
   tabAscension: string;
   tabBadges: string;
 
@@ -78,6 +81,9 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
     tabCore: 'コア',
     tabUpgrades: '強化',
     tabSkills: 'スキル',
+    tabResearch: '研究ラボ',
+    tabArtifacts: '宇宙遺物',
+    tabInfinity: '無限層',
     tabAscension: '転生',
     tabBadges: '実績',
 
@@ -143,6 +149,9 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
     tabCore: 'Core',
     tabUpgrades: 'Upgrades',
     tabSkills: 'Skills',
+    tabResearch: 'Research',
+    tabArtifacts: 'Artifacts',
+    tabInfinity: 'Infinity',
     tabAscension: 'Ascension',
     tabBadges: 'Badges',
 
@@ -367,10 +376,6 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
       name: '原初のコア創生',
       description: 'ランクごとにすべての基礎エネルギー産出量が +25% 増加。',
     },
-    perk_star_knowledge: {
-      name: '星の理（マスター）',
-      description: 'ランクごとにすべての自動エネルギー生成量が +50% 増加。',
-    },
     perk_kinetic_efficiency: {
       name: 'キネティック共鳴',
       description: 'ランクごとにタップパワーが +40% 増加。',
@@ -379,25 +384,139 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
       name: '星屑の導き',
       description: 'ランクごとにスーパーノヴァ転生時に得られる星屑のエッセンスが +20% 増加。',
     },
+    perk_star_knowledge: {
+      name: '星の理（マスター）',
+      description: 'ランクごとにすべての自動エネルギー生成量が +50% 増加。',
+    },
     perk_crit_affinity: {
       name: 'クリティカル・オーバーチャージ',
       description: 'ランクごとにクリティカル率 +5%、クリティカル倍率 +50%。',
     },
-    perk_heat_retention: {
-      name: '熱量保持シールド',
-      description: 'コンボ減衰速度を 20% 軽減し、コンボ最大倍率の上限を拡張。',
+    perk_combomaster: {
+      name: 'コンボ・ドライブ',
+      description: 'ランクごとにコンボ蓄積速度が上昇し、最大コンボボーナスが +30% 増加。',
+    },
+    perk_stardust_magnet: {
+      name: 'スターダスト・カタリスト',
+      description: '所持エッセンス1個あたりの永久全生成ボーナスをさらに強化（+3%/個）。',
+    },
+    perk_fever_boost: {
+      name: 'フィーバー・エクステンション',
+      description: 'ランクごとにすべてのスキルの発動持続時間を +20% 延長。',
     },
     perk_quantum_leap: {
       name: 'クロノ・アクセラレーション',
       description: 'ランクごとにすべてのスキルのクールダウン時間を 10% 短縮。',
     },
+    perk_god_hand: {
+      name: 'ゴッド・プロヴィデンス',
+      description: 'タップ時、ランクごとに5%の確率で「1秒分の自動エネルギー」を瞬時獲得。',
+    },
+    perk_heat_retention: {
+      name: '熱量保持シールド',
+      description: 'コンボ減衰速度を 20% 軽減し、コンボ最大倍率の上限を拡張。',
+    },
+    perk_cheap_upgrades: {
+      name: 'コズミック・ディスカウント',
+      description: 'ランクごとにすべての通常アップグレードの購入コストを 5% 割引。',
+    },
     perk_anomaly_magnet: {
       name: 'アノマリー・ビーコン',
       description: '黄金のアノマリー出現率が50%アップ＆報酬が2倍。',
     },
+    perk_passive_crit: {
+      name: '過充電パルス共鳴',
+      description: '自動生成エネルギーにクリティカル波動を付与（パワー +15%/ランク）。',
+    },
+    perk_warp_drive: {
+      name: 'サブスペース・アンブ・アンプ',
+      description: 'ランクごとにスキル発動時の増幅倍率を +25% 強化。',
+    },
+    perk_hyper_nova: {
+      name: 'ハイパー・ジェネシス',
+      description: 'ランクごとにタップパワーを +150% 極大強化。',
+    },
     perk_overlord_singularity: {
       name: 'コズミック・オーバーロード',
       description: 'ランクごとにタップ・自動生成を含む全てのエネルギー産出量が2倍に倍増。',
+    },
+    perk_astral_resonance: {
+      name: 'アストラル・シンギュラリティ',
+      description: 'ランクごとに自動生成エネルギーを +150% 極大強化。',
+    },
+    perk_absolute_zero: {
+      name: '絶対ゼロ領域',
+      description: 'コンボ減衰を完全停止し、タップ時エネルギー産出量が2倍固定。',
+    },
+    perk_omega_multiverse: {
+      name: 'オメガ・マルチバース',
+      description: '全次元のパワーを統合し、全エネルギー産出量を3倍（+200%）に倍増。',
+    },
+    perk_infinity_genesis: {
+      name: 'インフィニティ・マトリックス',
+      description: '全自動生成エネルギーの10%分を、そのまま基礎タップパワーに常時加算。',
+    },
+
+    // Artifacts
+    artifact_chrono_compass: {
+      name: '時空の羅針盤',
+      description: 'すべてのエネルギー生成量を常時 +50% 増加。',
+    },
+    artifact_singularity_core: {
+      name: '特異点ダイナモ',
+      description: 'クリティカル率 +10%、クリティカルダメージ倍率 +100%。',
+    },
+    artifact_stardust_gem: {
+      name: '星屑の触媒結晶',
+      description: '所持 Celestial Essence 1個あたりの永久全生成ボーナスがさらに +5% 増加。',
+    },
+    artifact_void_beacon: {
+      name: 'ヴォイド・ビーコン',
+      description: '宇宙アノマリーの出現頻度が2倍になり、報酬が3倍に増加。',
+    },
+    artifact_omega_cube: {
+      name: 'オメガ・ハイパーキューブ',
+      description: 'すべての最終エネルギー産出量を常時 2倍 (100%増加) に倍増。',
+    },
+
+    // Quantum Research
+    research_dark_matter: {
+      name: '暗黒物質理論',
+      description: 'レベルごとにすべての基礎エネルギー産出量が +50% 増加。',
+    },
+    research_hyper_taps: {
+      name: '量子タップマトリクス',
+      description: 'タップごとに、全自動生成エネルギーの 5% 分をレベルごとにボーナス加算。',
+    },
+    research_warp_efficiency: {
+      name: 'ワープ速力共振',
+      description: 'レベルごとにすべてのスキルのクールダウン時間を 5% 短縮。',
+    },
+    research_singularity_harvest: {
+      name: '特異点エネルギー抽出',
+      description: 'スーパーノヴァ転生時に獲得できる Celestial Essence がレベルごとに +25% 増加。',
+    },
+
+    // Infinity Upgrades
+    inf_upgrade_overclock: {
+      name: '無限オーバークロック',
+      description: 'レベルごとにすべてのエネルギー生産速度が +100% 増加。',
+    },
+    inf_upgrade_autobreak: {
+      name: '自動インフィニティ凝縮器',
+      description: 'エネルギーが無限閾値に達した際、自動的にブレイク・インフィニティを発動。',
+    },
+    inf_upgrade_multiverse: {
+      name: '無限×無限の触媒 (∞²)',
+      description: 'レベルごとに ∞ の獲得速度と生成倍率が +100% 増加。',
+    },
+    inf_upgrade_hyper_exponent: {
+      name: '指数次元ハイパードライブ',
+      description: 'レベルごとに総エネルギー生産量へ ^1.05 の乗数（指数ブースト）を適用。',
+    },
+    inf_upgrade_omega_loop: {
+      name: 'オメガ特異点カスケード (∞³)',
+      description: 'レベルごとに 1 秒あたり +1 個の ∞²（無限の無限）を自動生成。',
     },
 
     ach_first_tap: {
@@ -584,10 +703,6 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
       name: 'Core Genesis',
       description: 'Increases all base energy output by +25% per rank.',
     },
-    perk_star_knowledge: {
-      name: 'Celestial Mastery',
-      description: 'Increases all Passive Energy generation by +50% per rank.',
-    },
     perk_kinetic_efficiency: {
       name: 'Kinetic Resonance',
       description: 'Increases Tap Power by +40% per rank.',
@@ -596,25 +711,139 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
       name: 'Starlight Essence',
       description: 'Increases Stardust Essence gained on Supernova Ascension by +20% per rank.',
     },
+    perk_star_knowledge: {
+      name: 'Celestial Mastery',
+      description: 'Increases all Passive Energy generation by +50% per rank.',
+    },
     perk_crit_affinity: {
       name: 'Critical Overcharge',
       description: 'Increases Critical Hit chance by +5% and Crit Multiplier by +50% per rank.',
     },
-    perk_heat_retention: {
-      name: 'Thermal Retention',
-      description: 'Reduces Combo decay speed by 20% and increases max Combo Multiplier limit.',
+    perk_combomaster: {
+      name: 'Combo Drive',
+      description: 'Increases Combo gain rate and boosts max combo bonus by +30% per rank.',
+    },
+    perk_stardust_magnet: {
+      name: 'Stardust Catalyst',
+      description: 'Boosts passive bonus earned per held Stardust Essence (+3% per essence/rank).',
+    },
+    perk_fever_boost: {
+      name: 'Fever Extension',
+      description: 'Extends active duration of all Skills by +20% per rank.',
     },
     perk_quantum_leap: {
       name: 'Chrono Acceleration',
       description: 'Reduces all Skill cooldowns by 10% per rank.',
     },
+    perk_god_hand: {
+      name: 'Touch of Providence',
+      description: 'Taps have a 5% chance per rank to instantly grant 1 sec of Passive Output.',
+    },
+    perk_heat_retention: {
+      name: 'Thermal Retention',
+      description: 'Reduces Combo decay speed by 20% and increases max Combo Multiplier limit.',
+    },
+    perk_cheap_upgrades: {
+      name: 'Cosmic Discount',
+      description: 'Reduces cost of all standard Upgrades by 5% per rank.',
+    },
     perk_anomaly_magnet: {
       name: 'Cosmic Anomaly Beacon',
       description: 'Spawns Golden Anomaly events 50% more frequently with double rewards.',
     },
+    perk_passive_crit: {
+      name: 'Overcharge Oscillations',
+      description: 'Allows Passive Energy to deal critical pulses (+15% passive power/rank).',
+    },
+    perk_warp_drive: {
+      name: 'Subspace Amplifier',
+      description: 'Increases Skill multiplier effects by +25% per rank.',
+    },
+    perk_hyper_nova: {
+      name: 'Hyper Genesis',
+      description: 'Massively boosts Tap Power by +150% per rank.',
+    },
     perk_overlord_singularity: {
       name: 'Cosmic Overlord',
       description: 'Multiplies ALL Energy output (Tap & Passive) by 2x per rank.',
+    },
+    perk_astral_resonance: {
+      name: 'Astral Singularity',
+      description: 'Massively boosts Passive Energy by +150% per rank.',
+    },
+    perk_absolute_zero: {
+      name: 'Absolute Zero Domain',
+      description: 'Freeze combo decay completely while taps generate 2x energy.',
+    },
+    perk_omega_multiverse: {
+      name: 'Omega Multiverse',
+      description: 'Triples ALL energy generation (+200% total final multiplier).',
+    },
+    perk_infinity_genesis: {
+      name: 'Infinity Matrix',
+      description: 'Adds 10% of total Passive Output directly into base Tap Power.',
+    },
+
+    // Artifacts
+    artifact_chrono_compass: {
+      name: 'Chrono Compass',
+      description: 'Increases ALL Energy production by +50%.',
+    },
+    artifact_singularity_core: {
+      name: 'Singularity Dynamo',
+      description: 'Increases Critical Hit rate by +10% and Critical Multiplier by +100%.',
+    },
+    artifact_stardust_gem: {
+      name: 'Stardust Catalyst Gem',
+      description: 'Increases Passive output boost per held Celestial Essence (+5% extra per essence).',
+    },
+    artifact_void_beacon: {
+      name: 'Void Beacon',
+      description: 'Celestial Anomalies appear twice as fast and grant 3x rewards.',
+    },
+    artifact_omega_cube: {
+      name: 'Omega Hypercube',
+      description: 'Multiplies total final Energy generation by 2x.',
+    },
+
+    // Quantum Research
+    research_dark_matter: {
+      name: 'Dark Matter Theory',
+      description: 'Increases all base energy output by +50% per level.',
+    },
+    research_hyper_taps: {
+      name: 'Quantum Tap Matrix',
+      description: 'Each tap deals +5% of your total passive output per level.',
+    },
+    research_warp_efficiency: {
+      name: 'Warp Speed Resonance',
+      description: 'Reduces skill cooldowns by 5% per level.',
+    },
+    research_singularity_harvest: {
+      name: 'Singularity Extraction',
+      description: 'Increases Celestial Essence gained on Supernova by +25% per level.',
+    },
+
+    // Infinity Upgrades
+    inf_upgrade_overclock: {
+      name: 'Infinity Overclock',
+      description: 'Increases ALL energy production by +100% per ∞ level.',
+    },
+    inf_upgrade_autobreak: {
+      name: 'Auto-Infinity Condenser',
+      description: 'Automatically triggers Break Infinity when reaching Infinity Threshold.',
+    },
+    inf_upgrade_multiverse: {
+      name: 'Infinite Infinities Catalyst (∞²)',
+      description: 'Multiplies ∞ gain rate by +100% per ∞² level.',
+    },
+    inf_upgrade_hyper_exponent: {
+      name: 'Exponential Hyper-Drive',
+      description: 'Applies a ^1.05 exponent multiplier to total Energy generation per level.',
+    },
+    inf_upgrade_omega_loop: {
+      name: 'Omega Singularity Weaver (∞³)',
+      description: 'Passively generates +1 ∞² per second per level.',
     },
 
     ach_first_tap: {
