@@ -27,63 +27,101 @@ export const AscensionView: React.FC<AscensionViewProps> = ({
   onBuyPerk,
 }) => {
   const [showConfirm, setShowConfirm] = useState(false);
+  const [viewMode, setViewMode] = useState<'tree' | 'list'>('tree');
+  const [selectedPerkId, setSelectedPerkId] = useState<string | null>('perk_core_ignition');
+
   const t = TRANSLATIONS[language];
 
   // Calculate pending Celestial Essence from total lifetime energy earned
+  const essencePerk = perks.find((p) => p.id === 'perk_essence_affinity');
+  const essenceMult = 1 + (essencePerk ? essencePerk.level * essencePerk.multiplierPerLevel : 0);
   const calculatedPendingEssence = Math.max(
     0,
-    Math.floor(Math.pow(totalEnergyEarned / 100000, 0.4))
+    Math.floor(Math.pow(totalEnergyEarned / 100000, 0.4) * essenceMult)
   );
 
   const handleSupernovaConfirm = () => {
     setShowConfirm(false);
     confetti({
-      particleCount: 100,
-      spread: 80,
+      particleCount: 120,
+      spread: 90,
       origin: { y: 0.6 },
     });
     onTriggerSupernova();
   };
 
+  // Helper to check if perk requirements are met
+  const isPerkUnlocked = (perk: AscensionPerk) => {
+    if (!perk.reqPerkId) return true;
+    const parent = perks.find((p) => p.id === perk.reqPerkId);
+    const reqLvl = perk.reqLevel || 1;
+    return !!parent && parent.level >= reqLvl;
+  };
+
+  const selectedPerk = perks.find((p) => p.id === selectedPerkId) || perks[0];
+
   return (
     <div className="w-full max-w-xl mx-auto px-2 sm:px-4 py-2 flex flex-col gap-3 select-none flex-1 min-h-0 h-full overflow-y-auto pr-1">
       {/* Supernova Banner Header */}
-      <div className="relative overflow-hidden p-3.5 sm:p-4.5 rounded-xl bg-[#121212]/95 border border-[#d4af37]/30 shadow-2xl shadow-black/80 flex flex-col items-center text-center gap-2.5">
-        <div className="p-3 rounded-full bg-[#d4af37]/10 text-[#d4af37] border border-[#d4af37]/30 animate-pulse">
-          <LucideIcons.RotateCcw size={26} />
+      <div className="relative overflow-hidden p-3.5 sm:p-4 rounded-xl bg-[#121212]/95 border border-[#d4af37]/30 shadow-2xl shadow-black/80 flex flex-col items-center text-center gap-2">
+        <div className="flex items-center justify-between w-full">
+          <div className="flex items-center gap-2 text-[#d4af37]">
+            <LucideIcons.RotateCcw size={20} className="animate-spin-slow" />
+            <h2 className="text-xs sm:text-sm font-serif tracking-[0.15em] font-bold uppercase">
+              {t.ascensionTitle}
+            </h2>
+          </div>
+
+          {/* View Mode Switch */}
+          <div className="flex items-center gap-1 bg-black/60 p-1 rounded-lg border border-white/10 text-[10px] font-serif">
+            <button
+              onClick={() => setViewMode('tree')}
+              className={`px-2 py-0.5 rounded transition-colors flex items-center gap-1 ${
+                viewMode === 'tree' ? 'bg-[#d4af37] text-black font-bold' : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <LucideIcons.GitFork size={12} />
+              {language === 'ja' ? 'ツリー' : 'Tree'}
+            </button>
+            <button
+              onClick={() => setViewMode('list')}
+              className={`px-2 py-0.5 rounded transition-colors flex items-center gap-1 ${
+                viewMode === 'list' ? 'bg-[#d4af37] text-black font-bold' : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <LucideIcons.List size={12} />
+              {language === 'ja' ? 'リスト' : 'List'}
+            </button>
+          </div>
         </div>
 
-        <h2 className="text-sm sm:text-base font-serif tracking-[0.2em] font-medium text-[#d4af37] uppercase">
-          {t.ascensionTitle}
-        </h2>
-
-        <p className="text-xs text-neutral-300 max-w-md font-sans leading-relaxed">
+        <p className="text-[11px] text-neutral-300 max-w-md font-sans leading-relaxed">
           {t.ascensionSubtitle}
         </p>
 
         {/* Essence Stats Row */}
-        <div className="grid grid-cols-2 gap-2.5 w-full mt-1">
-          <div className="p-2.5 sm:p-3 rounded-lg bg-white/5 border border-white/10 text-center font-serif">
-            <span className="text-[10px] text-neutral-400 uppercase tracking-wider block">
+        <div className="grid grid-cols-2 gap-2 w-full mt-1">
+          <div className="p-2 sm:p-2.5 rounded-lg bg-white/5 border border-white/10 text-center font-serif">
+            <span className="text-[9px] text-neutral-400 uppercase tracking-wider block">
               {t.essenceHeld}
             </span>
-            <span className="text-base sm:text-lg font-bold text-[#d4af37] mt-0.5 block">
+            <span className="text-sm sm:text-base font-bold text-[#d4af37] block">
               {formatNumber(essence)} 💎
             </span>
-            <span className="text-[10px] text-neutral-400 block mt-0.5">
-              (+{(essence * 10).toFixed(0)}% {language === 'ja' ? '永久ブースト' : 'Permanent Boost'})
+            <span className="text-[9px] text-neutral-400 block">
+              (+{(essence * 10).toFixed(0)}% {language === 'ja' ? '全永久倍率' : 'Boost'})
             </span>
           </div>
 
-          <div className="p-2.5 sm:p-3 rounded-lg bg-white/5 border border-white/10 text-center font-serif">
-            <span className="text-[10px] text-neutral-400 uppercase tracking-wider block">
+          <div className="p-2 sm:p-2.5 rounded-lg bg-white/5 border border-white/10 text-center font-serif">
+            <span className="text-[9px] text-neutral-400 uppercase tracking-wider block">
               {t.essencePending}
             </span>
-            <span className="text-base sm:text-lg font-bold text-[#f3e5ab] mt-0.5 block">
+            <span className="text-sm sm:text-base font-bold text-[#f3e5ab] block">
               +{formatNumber(calculatedPendingEssence)} 💎
             </span>
-            <span className="text-[10px] text-[#d4af37]/80 block mt-0.5">
-              {language === 'ja' ? 'リセット時に獲得' : 'Available on Reset'}
+            <span className="text-[9px] text-[#d4af37]/80 block">
+              {language === 'ja' ? '転生時に獲得' : 'On Supernova'}
             </span>
           </div>
         </div>
@@ -93,9 +131,9 @@ export const AscensionView: React.FC<AscensionViewProps> = ({
           <button
             onClick={() => setShowConfirm(true)}
             disabled={calculatedPendingEssence <= 0}
-            className={`mt-2 w-full py-2.5 rounded-lg text-xs font-serif uppercase tracking-[0.15em] transition-all shadow-lg ${
+            className={`w-full py-2 rounded-lg text-xs font-serif uppercase tracking-[0.12em] transition-all shadow-md ${
               calculatedPendingEssence > 0
-                ? 'bg-[#d4af37] text-black border border-[#f3e5ab] hover:bg-[#e6ca65] active:scale-98 shadow-[#d4af37]/20 font-bold'
+                ? 'bg-[#d4af37] text-black border border-[#f3e5ab] hover:bg-[#e6ca65] active:scale-98 font-bold'
                 : 'bg-white/5 text-neutral-500 border border-white/5 cursor-not-allowed'
             }`}
           >
@@ -104,20 +142,20 @@ export const AscensionView: React.FC<AscensionViewProps> = ({
               : t.minEnergyRequired}
           </button>
         ) : (
-          <div className="mt-2 p-3 rounded-lg bg-black border border-[#d4af37]/50 flex flex-col gap-2 w-full font-serif">
-            <p className="text-xs text-[#f3e5ab] font-medium">
+          <div className="p-2.5 rounded-lg bg-black border border-[#d4af37]/50 flex flex-col gap-2 w-full font-serif">
+            <p className="text-[11px] text-[#f3e5ab] font-medium leading-tight">
               {t.confirmSupernovaDesc}
             </p>
             <div className="flex gap-2">
               <button
                 onClick={handleSupernovaConfirm}
-                className="flex-1 py-2 rounded bg-[#d4af37] text-black text-xs font-bold hover:bg-[#e6ca65]"
+                className="flex-1 py-1.5 rounded bg-[#d4af37] text-black text-xs font-bold hover:bg-[#e6ca65]"
               >
                 {t.confirmSupernovaBtn}
               </button>
               <button
                 onClick={() => setShowConfirm(false)}
-                className="flex-1 py-2 rounded bg-white/10 text-neutral-300 text-xs font-medium hover:bg-white/20"
+                className="flex-1 py-1.5 rounded bg-white/10 text-neutral-300 text-xs font-medium hover:bg-white/20"
               >
                 {t.cancelBtn}
               </button>
@@ -126,60 +164,266 @@ export const AscensionView: React.FC<AscensionViewProps> = ({
         )}
       </div>
 
-      {/* Constellation Perks Header */}
-      <h3 className="text-sm font-serif font-medium text-neutral-200 flex items-center gap-1.5 mt-1">
-        <LucideIcons.Sparkles size={16} className="text-[#d4af37]" />
-        {t.perksTitle}
-      </h3>
-
-      {/* Perks List */}
-      <div className="flex flex-col gap-2 flex-1 min-h-0 overflow-y-auto pr-1">
-        {perks.map((perk) => {
-          const IconComponent =
-            (LucideIcons[perk.iconName as keyof typeof LucideIcons] as React.ComponentType<{ size?: number; className?: string }>) ||
-            LucideIcons.Star;
-
-          const isMaxLevel = perk.level >= perk.maxLevel;
-          const cost = perk.costPerLevel * (perk.level + 1);
-          const canAfford = essence >= cost && !isMaxLevel;
-          const itemText = getItemText(perk.id, language as Language, perk.name, perk.description);
-
-          return (
+      {/* SKILL TREE VIEW MODE */}
+      {viewMode === 'tree' ? (
+        <div className="flex flex-col gap-3 flex-1 min-h-0">
+          {/* Tree Canvas */}
+          <div className="relative w-full h-[360px] sm:h-[400px] rounded-xl bg-[#09090b] border border-[#d4af37]/20 overflow-hidden shadow-inner flex flex-col justify-between p-2">
+            {/* Background Grid Pattern */}
             <div
-              key={perk.id}
-              className="p-3 rounded-xl bg-[#121212]/95 border border-white/10 flex items-start sm:items-center gap-3 shrink-0"
-            >
-              <div className="p-2.5 rounded-lg bg-white/5 text-[#d4af37] border border-[#d4af37]/20 shrink-0 mt-0.5 sm:mt-0">
-                <IconComponent size={20} />
-              </div>
+              className="absolute inset-0 opacity-15 pointer-events-none"
+              style={{
+                backgroundImage: `radial-gradient(circle at 1px 1px, #d4af37 1px, transparent 0)`,
+                backgroundSize: '24px 24px',
+              }}
+            />
 
-              <div className="flex-1 min-w-0 pr-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="text-xs sm:text-sm font-medium text-neutral-100">{itemText.name}</h4>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-[#d4af37] border border-[#d4af37]/20 font-serif font-semibold shrink-0">
-                    Rank {perk.level}/{perk.maxLevel}
-                  </span>
-                </div>
-                <p className="text-xs text-neutral-300/90 mt-0.5 font-sans leading-relaxed break-words">{itemText.description}</p>
-              </div>
+            {/* Connecting Lines SVG */}
+            <svg className="absolute inset-0 w-full h-full pointer-events-none z-0">
+              {perks.map((perk) => {
+                if (!perk.reqPerkId) return null;
+                const parent = perks.find((p) => p.id === perk.reqPerkId);
+                if (!parent) return null;
 
-              <button
-                onClick={() => onBuyPerk(perk.id)}
-                disabled={!canAfford || isMaxLevel}
-                className={`shrink-0 px-3 sm:px-3.5 py-2 rounded-lg text-xs font-serif transition-all border ${
-                  isMaxLevel
-                    ? 'bg-white/5 text-neutral-500 border-white/5 cursor-default'
-                    : canAfford
-                    ? 'bg-[#d4af37] text-black border-[#f3e5ab] hover:bg-[#e6ca65] active:scale-95 font-semibold shadow'
-                    : 'bg-white/5 text-neutral-500 border-white/5 cursor-not-allowed'
+                const parentUnlocked = parent.level >= (perk.reqLevel || 1);
+                const isBothRanked = parentUnlocked && perk.level > 0;
+
+                return (
+                  <line
+                    key={`line-${parent.id}-${perk.id}`}
+                    x1={`${parent.treePosition.x}%`}
+                    y1={`${parent.treePosition.y}%`}
+                    x2={`${perk.treePosition.x}%`}
+                    y2={`${perk.treePosition.y}%`}
+                    stroke={isBothRanked ? '#d4af37' : parentUnlocked ? 'rgba(212, 175, 55, 0.4)' : '#27272a'}
+                    strokeWidth={isBothRanked ? '2.5' : '1.5'}
+                    strokeDasharray={parentUnlocked ? 'none' : '4 4'}
+                    className="transition-all duration-300"
+                  />
+                );
+              })}
+            </svg>
+
+            {/* Tree Nodes */}
+            <div className="relative w-full h-full z-10">
+              {perks.map((perk) => {
+                const IconComponent =
+                  (LucideIcons[perk.iconName as keyof typeof LucideIcons] as React.ComponentType<{ size?: number; className?: string }>) ||
+                  LucideIcons.Star;
+
+                const unlocked = isPerkUnlocked(perk);
+                const isMaxLevel = perk.level >= perk.maxLevel;
+                const cost = perk.costPerLevel * (perk.level + 1);
+                const canAfford = essence >= cost && !isMaxLevel && unlocked;
+                const isSelected = selectedPerkId === perk.id;
+                const isRanked = perk.level > 0;
+
+                const itemText = getItemText(perk.id, language as Language, perk.name, perk.description);
+
+                return (
+                  <div
+                    key={perk.id}
+                    onClick={() => setSelectedPerkId(perk.id)}
+                    style={{
+                      left: `${perk.treePosition.x}%`,
+                      top: `${perk.treePosition.y}%`,
+                      transform: 'translate(-50%, -50%)',
+                    }}
+                    className="absolute cursor-pointer flex flex-col items-center group"
+                  >
+                    {/* Node Button Circle */}
+                    <div
+                      className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all duration-300 ${
+                        isSelected ? 'scale-110 z-20' : 'hover:scale-105 z-10'
+                      } ${
+                        isRanked
+                          ? 'bg-[#18181b] border-2 border-[#d4af37] text-[#d4af37] shadow-lg shadow-[#d4af37]/30'
+                          : canAfford
+                          ? 'bg-[#18181b] border-2 border-[#f3e5ab] text-[#f3e5ab] animate-pulse'
+                          : unlocked
+                          ? 'bg-[#18181b] border border-neutral-600 text-neutral-300'
+                          : 'bg-[#0f0f11] border border-neutral-800 text-neutral-600 opacity-60'
+                      }`}
+                    >
+                      {/* Selected Highlight Ring */}
+                      {isSelected && (
+                        <div className="absolute -inset-1.5 rounded-full border border-[#d4af37] animate-ping opacity-40 pointer-events-none" />
+                      )}
+
+                      {!unlocked ? (
+                        <LucideIcons.Lock size={16} />
+                      ) : (
+                        <IconComponent size={20} />
+                      )}
+
+                      {/* Rank Tag */}
+                      <div
+                        className={`absolute -bottom-1 px-1.5 py-0.2 rounded-full text-[9px] font-bold font-serif uppercase border ${
+                          isRanked
+                            ? 'bg-[#d4af37] text-black border-yellow-200'
+                            : 'bg-black/90 text-neutral-400 border-neutral-700'
+                        }`}
+                      >
+                        {perk.level}/{perk.maxLevel}
+                      </div>
+                    </div>
+
+                    {/* Node Label */}
+                    <span
+                      className={`mt-1.5 text-[10px] font-medium font-serif tracking-tight whitespace-nowrap px-1.5 py-0.5 rounded ${
+                        isSelected
+                          ? 'bg-[#d4af37] text-black font-bold'
+                          : isRanked
+                          ? 'text-[#d4af37] bg-black/80'
+                          : 'text-neutral-400 bg-black/60'
+                      }`}
+                    >
+                      {itemText.name}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Selected Perk Detail Card */}
+          {selectedPerk && (
+            <div className="p-3.5 rounded-xl bg-[#121212]/95 border border-[#d4af37]/40 shadow-xl flex flex-col gap-2">
+              {(() => {
+                const perk = selectedPerk;
+                const IconComponent =
+                  (LucideIcons[perk.iconName as keyof typeof LucideIcons] as React.ComponentType<{ size?: number; className?: string }>) ||
+                  LucideIcons.Star;
+
+                const unlocked = isPerkUnlocked(perk);
+                const isMaxLevel = perk.level >= perk.maxLevel;
+                const cost = perk.costPerLevel * (perk.level + 1);
+                const canAfford = essence >= cost && !isMaxLevel && unlocked;
+                const itemText = getItemText(perk.id, language as Language, perk.name, perk.description);
+
+                const parent = perks.find((p) => p.id === perk.reqPerkId);
+                const parentText = parent
+                  ? getItemText(parent.id, language as Language, parent.name, parent.description)
+                  : null;
+
+                return (
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <div className="p-2 rounded-lg bg-[#d4af37]/10 text-[#d4af37] border border-[#d4af37]/30">
+                          <IconComponent size={20} />
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-serif font-bold text-neutral-100">{itemText.name}</h4>
+                          <span className="text-[10px] text-[#d4af37] font-serif">
+                            Tier {perk.tier} • Rank {perk.level}/{perk.maxLevel}
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => onBuyPerk(perk.id)}
+                        disabled={!canAfford || isMaxLevel}
+                        className={`px-4 py-2 rounded-lg text-xs font-serif transition-all border ${
+                          isMaxLevel
+                            ? 'bg-white/5 text-neutral-500 border-white/5 cursor-default'
+                            : canAfford
+                            ? 'bg-[#d4af37] text-black border-[#f3e5ab] hover:bg-[#e6ca65] active:scale-95 font-bold shadow-lg shadow-[#d4af37]/20'
+                            : 'bg-white/5 text-neutral-500 border-white/5 cursor-not-allowed'
+                        }`}
+                      >
+                        {isMaxLevel
+                          ? 'MAX'
+                          : !unlocked
+                          ? (language === 'ja' ? 'ロック中' : 'Locked')
+                          : `${t.buyBtn} (${cost} 💎)`}
+                      </button>
+                    </div>
+
+                    <p className="text-xs text-neutral-300 font-sans leading-relaxed">
+                      {itemText.description}
+                    </p>
+
+                    {/* Unlock Requirement Notice */}
+                    {!unlocked && parent && (
+                      <div className="p-2 rounded bg-red-950/40 border border-red-800/40 text-[11px] text-red-300 flex items-center gap-1.5">
+                        <LucideIcons.Lock size={13} className="shrink-0" />
+                        <span>
+                          {language === 'ja'
+                            ? `解放条件: 「${parentText?.name}」を Rank ${perk.reqLevel || 1} 以上にする`
+                            : `Requires: "${parentText?.name}" Rank ${perk.reqLevel || 1}+`}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+        </div>
+      ) : (
+        /* LIST VIEW MODE */
+        <div className="flex flex-col gap-2 flex-1 min-h-0 overflow-y-auto pr-1">
+          {perks.map((perk) => {
+            const IconComponent =
+              (LucideIcons[perk.iconName as keyof typeof LucideIcons] as React.ComponentType<{ size?: number; className?: string }>) ||
+              LucideIcons.Star;
+
+            const unlocked = isPerkUnlocked(perk);
+            const isMaxLevel = perk.level >= perk.maxLevel;
+            const cost = perk.costPerLevel * (perk.level + 1);
+            const canAfford = essence >= cost && !isMaxLevel && unlocked;
+            const itemText = getItemText(perk.id, language as Language, perk.name, perk.description);
+
+            const parent = perks.find((p) => p.id === perk.reqPerkId);
+            const parentText = parent
+              ? getItemText(parent.id, language as Language, parent.name, parent.description)
+              : null;
+
+            return (
+              <div
+                key={perk.id}
+                className={`p-3 rounded-xl border transition-all flex items-start sm:items-center gap-3 shrink-0 ${
+                  unlocked ? 'bg-[#121212]/95 border-white/10' : 'bg-[#0a0a0c] border-white/5 opacity-60'
                 }`}
               >
-                {isMaxLevel ? 'MAX' : `${t.buyBtn} (${cost} 💎)`}
-              </button>
-            </div>
-          );
-        })}
-      </div>
+                <div className="p-2.5 rounded-lg bg-white/5 text-[#d4af37] border border-[#d4af37]/20 shrink-0 mt-0.5 sm:mt-0">
+                  <IconComponent size={20} />
+                </div>
+
+                <div className="flex-1 min-w-0 pr-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="text-xs sm:text-sm font-medium text-neutral-100">{itemText.name}</h4>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-[#d4af37] border border-[#d4af37]/20 font-serif font-semibold shrink-0">
+                      Rank {perk.level}/{perk.maxLevel}
+                    </span>
+                  </div>
+                  <p className="text-xs text-neutral-300/90 mt-0.5 font-sans leading-relaxed break-words">{itemText.description}</p>
+                  {!unlocked && parent && (
+                    <span className="text-[10px] text-red-400 block mt-1">
+                      🔒 {language === 'ja' ? `要: ${parentText?.name} Lv.${perk.reqLevel || 1}` : `Requires: ${parentText?.name} Lv.${perk.reqLevel || 1}`}
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  onClick={() => onBuyPerk(perk.id)}
+                  disabled={!canAfford || isMaxLevel}
+                  className={`shrink-0 px-3 sm:px-3.5 py-2 rounded-lg text-xs font-serif transition-all border ${
+                    isMaxLevel
+                      ? 'bg-white/5 text-neutral-500 border-white/5 cursor-default'
+                      : canAfford
+                      ? 'bg-[#d4af37] text-black border-[#f3e5ab] hover:bg-[#e6ca65] active:scale-95 font-semibold shadow'
+                      : 'bg-white/5 text-neutral-500 border-white/5 cursor-not-allowed'
+                  }`}
+                >
+                  {isMaxLevel ? 'MAX' : `${t.buyBtn} (${cost} 💎)`}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

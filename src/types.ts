@@ -51,6 +51,10 @@ export interface AscensionPerk {
   costPerLevel: number; // Essence cost
   multiplierPerLevel: number; // e.g. 0.25 = +25%
   iconName: string;
+  tier: number;
+  reqPerkId?: string;
+  reqLevel?: number;
+  treePosition: { x: number; y: number }; // 0~100 percentage or grid column/row for responsive SVG tree
 }
 
 export interface Achievement {

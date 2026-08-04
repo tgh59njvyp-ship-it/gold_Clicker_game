@@ -363,6 +363,10 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
       description: '12秒間、全タップが確定クリティカル（ダメージ3倍）になります。',
     },
 
+    perk_core_ignition: {
+      name: '原初のコア創生',
+      description: 'ランクごとにすべての基礎エネルギー産出量が +25% 増加。',
+    },
     perk_star_knowledge: {
       name: '星の理（マスター）',
       description: 'ランクごとにすべての自動エネルギー生成量が +50% 増加。',
@@ -370,6 +374,10 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
     perk_kinetic_efficiency: {
       name: 'キネティック共鳴',
       description: 'ランクごとにタップパワーが +40% 増加。',
+    },
+    perk_essence_affinity: {
+      name: '星屑の導き',
+      description: 'ランクごとにスーパーノヴァ転生時に得られる星屑のエッセンスが +20% 増加。',
     },
     perk_crit_affinity: {
       name: 'クリティカル・オーバーチャージ',
@@ -379,9 +387,17 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
       name: '熱量保持シールド',
       description: 'コンボ減衰速度を 20% 軽減し、コンボ最大倍率の上限を拡張。',
     },
+    perk_quantum_leap: {
+      name: 'クロノ・アクセラレーション',
+      description: 'ランクごとにすべてのスキルのクールダウン時間を 10% 短縮。',
+    },
     perk_anomaly_magnet: {
       name: 'アノマリー・ビーコン',
       description: '黄金のアノマリー出現率が50%アップ＆報酬が2倍。',
+    },
+    perk_overlord_singularity: {
+      name: 'コズミック・オーバーロード',
+      description: 'ランクごとにタップ・自動生成を含む全てのエネルギー産出量が2倍に倍増。',
     },
 
     ach_first_tap: {
@@ -564,6 +580,10 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
       description: 'Guarantees Critical Hits on every tap with 3x Critical Damage for 12s.',
     },
 
+    perk_core_ignition: {
+      name: 'Core Genesis',
+      description: 'Increases all base energy output by +25% per rank.',
+    },
     perk_star_knowledge: {
       name: 'Celestial Mastery',
       description: 'Increases all Passive Energy generation by +50% per rank.',
@@ -571,6 +591,10 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
     perk_kinetic_efficiency: {
       name: 'Kinetic Resonance',
       description: 'Increases Tap Power by +40% per rank.',
+    },
+    perk_essence_affinity: {
+      name: 'Starlight Essence',
+      description: 'Increases Stardust Essence gained on Supernova Ascension by +20% per rank.',
     },
     perk_crit_affinity: {
       name: 'Critical Overcharge',
@@ -580,9 +604,17 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
       name: 'Thermal Retention',
       description: 'Reduces Combo decay speed by 20% and increases max Combo Multiplier limit.',
     },
+    perk_quantum_leap: {
+      name: 'Chrono Acceleration',
+      description: 'Reduces all Skill cooldowns by 10% per rank.',
+    },
     perk_anomaly_magnet: {
       name: 'Cosmic Anomaly Beacon',
       description: 'Spawns Golden Anomaly events 50% more frequently with double rewards.',
+    },
+    perk_overlord_singularity: {
+      name: 'Cosmic Overlord',
+      description: 'Multiplies ALL Energy output (Tap & Passive) by 2x per rank.',
     },
 
     ach_first_tap: {

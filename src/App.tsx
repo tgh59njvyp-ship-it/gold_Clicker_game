@@ -81,14 +81,21 @@ export default function App() {
       }
     });
 
+    const coreGenesisPerk = perks.find((p) => p.id === 'perk_core_ignition');
+    const coreMult = 1 + (coreGenesisPerk ? coreGenesisPerk.level * coreGenesisPerk.multiplierPerLevel : 0);
+
     const kineticPerk = perks.find((p) => p.id === 'perk_kinetic_efficiency');
     const perkMult = 1 + (kineticPerk ? kineticPerk.level * kineticPerk.multiplierPerLevel : 0);
+
+    const overlordPerk = perks.find((p) => p.id === 'perk_overlord_singularity');
+    const overlordMult = overlordPerk ? Math.pow(2, overlordPerk.level) : 1;
+
     const essenceMult = 1 + essence * 0.10; // +10% per Essence
 
     const overdriveSkill = skills.find((s) => s.id === 'skill_overdrive');
     const skillMult = overdriveSkill && overdriveSkill.activeRemaining > 0 ? overdriveSkill.multiplierEffect : 1;
 
-    return Math.floor(basePower * perkMult * essenceMult * skillMult);
+    return Math.floor(basePower * coreMult * perkMult * overlordMult * essenceMult * skillMult);
   }, [upgrades, perks, essence, skills]);
 
   const getPassivePerSec = useCallback(() => {
@@ -99,14 +106,21 @@ export default function App() {
       }
     });
 
+    const coreGenesisPerk = perks.find((p) => p.id === 'perk_core_ignition');
+    const coreMult = 1 + (coreGenesisPerk ? coreGenesisPerk.level * coreGenesisPerk.multiplierPerLevel : 0);
+
     const starPerk = perks.find((p) => p.id === 'perk_star_knowledge');
     const perkMult = 1 + (starPerk ? starPerk.level * starPerk.multiplierPerLevel : 0);
+
+    const overlordPerk = perks.find((p) => p.id === 'perk_overlord_singularity');
+    const overlordMult = overlordPerk ? Math.pow(2, overlordPerk.level) : 1;
+
     const essenceMult = 1 + essence * 0.10;
 
     const novaSkill = skills.find((s) => s.id === 'skill_novaburst');
     const skillMult = novaSkill && novaSkill.activeRemaining > 0 ? novaSkill.multiplierEffect : 1;
 
-    return Math.floor(basePassive * perkMult * essenceMult * skillMult);
+    return Math.floor(basePassive * coreMult * perkMult * overlordMult * essenceMult * skillMult);
   }, [upgrades, perks, essence, skills]);
 
   const getComboMultiplier = useCallback(() => {
@@ -477,7 +491,9 @@ export default function App() {
   };
 
   const handleTriggerSupernova = () => {
-    const pendingEssence = Math.floor(Math.pow(totalEnergyEarned / 100000, 0.4));
+    const essencePerk = perks.find((p) => p.id === 'perk_essence_affinity');
+    const essenceMult = 1 + (essencePerk ? essencePerk.level * essencePerk.multiplierPerLevel : 0);
+    const pendingEssence = Math.floor(Math.pow(totalEnergyEarned / 100000, 0.4) * essenceMult);
     if (pendingEssence <= 0) return;
 
     sound.playSupernovaSound();
@@ -500,6 +516,12 @@ export default function App() {
   const handleBuyPerk = (perkId: string) => {
     const perk = perks.find((p) => p.id === perkId);
     if (!perk || perk.level >= perk.maxLevel) return;
+
+    if (perk.reqPerkId) {
+      const parent = perks.find((p) => p.id === perk.reqPerkId);
+      const reqLvl = perk.reqLevel || 1;
+      if (!parent || parent.level < reqLvl) return;
+    }
 
     const cost = perk.costPerLevel * (perk.level + 1);
     if (essence >= cost) {
