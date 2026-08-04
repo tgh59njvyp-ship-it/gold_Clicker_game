@@ -49,7 +49,7 @@ export const SkillsView: React.FC<SkillsViewProps> = ({
           return (
             <div
               key={skill.id}
-              className={`relative overflow-hidden p-3 sm:p-3.5 rounded-xl border transition-all duration-200 flex items-start sm:items-center gap-2.5 sm:gap-3.5 ${
+              className={`relative overflow-hidden p-3 sm:p-3.5 rounded-xl border transition-all duration-200 flex items-start sm:items-center gap-2.5 sm:gap-3.5 shrink-0 ${
                 isActive
                   ? 'bg-[#121212]/95 border-[#d4af37] shadow-xl shadow-black/80'
                   : skill.unlocked

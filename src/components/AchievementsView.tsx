@@ -81,7 +81,7 @@ export const AchievementsView: React.FC<AchievementsViewProps> = ({
           return (
             <div
               key={ach.id}
-              className={`p-3 rounded-xl border transition-all flex items-start sm:items-center gap-3 ${
+              className={`p-3 rounded-xl border transition-all flex items-start sm:items-center gap-3 shrink-0 ${
                 ach.unlocked
                   ? 'bg-[#121212]/95 border-white/10 shadow-sm'
                   : isComplete

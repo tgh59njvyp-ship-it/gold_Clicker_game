@@ -484,6 +484,7 @@ export default function App() {
 
     setEssence((prev) => prev + pendingEssence);
     setEnergy(0);
+    setTotalEnergyEarned(0);
     setComboStreak(0);
 
     // Reset upgrades and skills

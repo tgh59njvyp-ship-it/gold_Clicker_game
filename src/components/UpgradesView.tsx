@@ -132,7 +132,7 @@ export const UpgradesView: React.FC<UpgradesViewProps> = ({
           return (
             <div
               key={upgrade.id}
-              className={`relative overflow-hidden p-3 rounded-xl border transition-all duration-200 flex items-start sm:items-center gap-2.5 sm:gap-3.5 ${
+              className={`relative overflow-hidden p-3 rounded-xl border transition-all duration-200 flex items-start sm:items-center gap-2.5 sm:gap-3.5 shrink-0 ${
                 canAfford
                   ? 'bg-[#121212]/95 border-white/10 hover:border-[#d4af37]/40 shadow-xl shadow-black/80'
                   : 'bg-[#0f0f0f]/70 border-white/5 opacity-80'

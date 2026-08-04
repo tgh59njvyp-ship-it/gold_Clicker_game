@@ -147,7 +147,7 @@ export const AscensionView: React.FC<AscensionViewProps> = ({
           return (
             <div
               key={perk.id}
-              className="p-3 rounded-xl bg-[#121212]/95 border border-white/10 flex items-start sm:items-center gap-3"
+              className="p-3 rounded-xl bg-[#121212]/95 border border-white/10 flex items-start sm:items-center gap-3 shrink-0"
             >
               <div className="p-2.5 rounded-lg bg-white/5 text-[#d4af37] border border-[#d4af37]/20 shrink-0 mt-0.5 sm:mt-0">
                 <IconComponent size={20} />

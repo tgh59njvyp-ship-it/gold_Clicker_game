@@ -233,6 +233,46 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
       name: 'シンギュラリティ・タップ',
       description: '重力波をタップに集中させ +1,200 エネルギーを凝縮生成。',
     },
+    click_dark_matter_strike: {
+      name: 'ダークマター・ストライク',
+      description: '暗黒物質の超高密度粒子をタップに融合（+10,000 エネルギー）。',
+    },
+    click_subspace_impact: {
+      name: 'サブスペース・インパクト',
+      description: '亜空間ポケットを引き裂き衝撃波を爆発生成（+85,000 エネルギー）。',
+    },
+    click_hyperdrive_punch: {
+      name: 'ハイパードライブ・パンチ',
+      description: '光速領域まで加速したタップ衝撃を与える（+750,000 エネルギー）。',
+    },
+    click_astral_hammer: {
+      name: 'アストラル・ハンマー',
+      description: '天体の波動エネルギーをコアへ直接打ち込む（+650万 エネルギー）。',
+    },
+    click_temporal_fist: {
+      name: 'テンポラル・フィスト',
+      description: '時間軸のエネルギーを指先に凝縮（+5,500万 エネルギー）。',
+    },
+    click_void_shatter: {
+      name: 'ヴォイド・シャッター',
+      description: '時空の虚無を破砕して強大な力を解放（+4.8億 エネルギー）。',
+    },
+    click_big_bang_tap: {
+      name: 'ビッグバン・タップ',
+      description: 'マイクロ・ビッグバンを再現した超絶タップ（+40億 エネルギー）。',
+    },
+    click_multiverse_strike: {
+      name: 'マルチバース・ストライク',
+      description: '並行世界の運動エネルギーを収束発動（+350億 エネルギー）。',
+    },
+    click_omnipotence_finger: {
+      name: '全知全能の指',
+      description: '神のごとき絶対的パワーでコアに触れる（+3,000億 エネルギー）。',
+    },
+    click_infinity_point: {
+      name: 'インフィニティ・ポイント',
+      description: 'タップエネルギーの限界数学点に到達（+2.5兆 エネルギー）。',
+    },
     gen_pulse_beacon: {
       name: 'パルスビーコン',
       description: '自動で周期的な波動エネルギーを毎秒放射します。',
@@ -260,6 +300,50 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
     gen_cosmos_matrix: {
       name: 'コスモス・マトリックス',
       description: '多次元領域から無限の宇宙エネルギーを自動合成。',
+    },
+    gen_dark_energy_pump: {
+      name: '暗黒エネルギーポンプ',
+      description: '宇宙の真空領域から未知のダークエネルギーを汲み上げる。',
+    },
+    gen_stellar_forge: {
+      name: 'ステラ・フォージ（恒星炉）',
+      description: '人工の超小型恒星を点火し、核融合パワーを自動回収。',
+    },
+    gen_warp_gate_array: {
+      name: 'ワープゲート・アレイ',
+      description: '遥か彼方のクエーサーからワームホール経由で直接送電。',
+    },
+    gen_galactic_harvester: {
+      name: '銀河ハーベスター',
+      description: '銀河系の一画を覆い包み、星々全体のパワーを吸収。',
+    },
+    gen_dimension_collider: {
+      name: '次元融合リアクター',
+      description: '並行世界同士を衝突させて根源的エネルギーを爆発生成。',
+    },
+    gen_time_dilator: {
+      name: '時間増幅クロノメーター',
+      description: '局所的な時間の流れを1000倍に加速し放置効率を飛躍増幅。',
+    },
+    gen_supercluster_siphon: {
+      name: '超銀河団サイフォン',
+      description: '宇宙の大規模構造フィラメントから重力パワーを大出力吸引。',
+    },
+    gen_multiverse_core: {
+      name: '多次元クォンタムコア',
+      description: '全タイムラインのエネルギー流を一本のコアに束ねて発電。',
+    },
+    gen_cosmic_string_resonator: {
+      name: '宇宙弦レゾネーター',
+      description: '時空の基礎をなす「宇宙弦」を共振させて無限出力を叩き出す。',
+    },
+    gen_reality_transcendence: {
+      name: '現実超越ジェネレーター',
+      description: '物理法則を超越させ、精神と思考をそのままエネルギーに変換。',
+    },
+    gen_omega_creator: {
+      name: 'オメガ・クリエイター',
+      description: '無から有を生み出し続ける、宇宙究極の無限生成エンジン。',
     },
 
     skill_overdrive: {
@@ -350,6 +434,46 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
       name: 'Singularity Tap',
       description: 'Concentrates gravimetric force into taps (+1,200 Energy).',
     },
+    click_dark_matter_strike: {
+      name: 'Dark Matter Strike',
+      description: 'Infuses taps with dense dark matter particles (+10,000 Energy).',
+    },
+    click_subspace_impact: {
+      name: 'Subspace Impact',
+      description: 'Rips open subspace pockets on each tap (+85,000 Energy).',
+    },
+    click_hyperdrive_punch: {
+      name: 'Hyperdrive Punch',
+      description: 'Accelerates tap impact to light speed (+750,000 Energy).',
+    },
+    click_astral_hammer: {
+      name: 'Astral Hammer',
+      description: 'Smashes celestial waves directly into the core (+6.5M Energy).',
+    },
+    click_temporal_fist: {
+      name: 'Temporal Fist',
+      description: 'Condenses timeline energy into every single touch (+55M Energy).',
+    },
+    click_void_shatter: {
+      name: 'Void Shatter',
+      description: 'Shatters space-time void to release tremendous force (+480M Energy).',
+    },
+    click_big_bang_tap: {
+      name: 'Big Bang Tap',
+      description: 'Simulates micro Big Bang explosions upon tap (+4B Energy).',
+    },
+    click_multiverse_strike: {
+      name: 'Multiverse Strike',
+      description: 'Summons kinetic force from parallel realities (+35B Energy).',
+    },
+    click_omnipotence_finger: {
+      name: 'Omnipotence Touch',
+      description: 'Touches the core with God-like cosmic absolute power (+300B Energy).',
+    },
+    click_infinity_point: {
+      name: 'Infinity Point',
+      description: 'Reaches the ultimate mathematical limit of tap energy (+2.5T Energy).',
+    },
     gen_pulse_beacon: {
       name: 'Pulse Beacon',
       description: 'Emits gentle automated energy waves continuously.',
@@ -377,6 +501,50 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
     gen_cosmos_matrix: {
       name: 'Cosmos Matrix',
       description: 'Synthesizes cosmic energy across dimensions.',
+    },
+    gen_dark_energy_pump: {
+      name: 'Dark Energy Pump',
+      description: 'Pumps dark energy directly out of the cosmic vacuum.',
+    },
+    gen_stellar_forge: {
+      name: 'Stellar Forge',
+      description: 'Ignites artificial miniature stars to harvest nuclear fusion.',
+    },
+    gen_warp_gate_array: {
+      name: 'Warp Gate Array',
+      description: 'Transports energy from distant quasars through wormholes.',
+    },
+    gen_galactic_harvester: {
+      name: 'Galactic Harvester',
+      description: 'Encloses entire galactic arms to harvest star clusters.',
+    },
+    gen_dimension_collider: {
+      name: 'Dimension Fusion Collider',
+      description: 'Collides parallel universes to extract primal origin power.',
+    },
+    gen_time_dilator: {
+      name: 'Chrono Dilator',
+      description: 'Accelerates localized time by 1,000x to multiply passive yield.',
+    },
+    gen_supercluster_siphon: {
+      name: 'Supercluster Siphon',
+      description: 'Absorbs gravitational energy from massive cosmic filaments.',
+    },
+    gen_multiverse_core: {
+      name: 'Multiverse Quantum Core',
+      description: 'Powers the core using energy currents from all existing timelines.',
+    },
+    gen_cosmic_string_resonator: {
+      name: 'Cosmic String Resonator',
+      description: 'Vibrates fundamental spacetime strings for near-infinite output.',
+    },
+    gen_reality_transcendence: {
+      name: 'Reality Transcendence Matrix',
+      description: 'Transcends physical laws to convert pure thoughts into energy.',
+    },
+    gen_omega_creator: {
+      name: 'Omega Eternal Creator',
+      description: 'The ultimate cosmic engine generating endless infinite creation.',
     },
 
     skill_overdrive: {
