@@ -1,23 +1,22 @@
 export function formatNumber(value: number, precision: number = 2): string {
   if (value === 0) return '0';
-  if (!isFinite(value) || value >= 1e308) return '∞';
+  if (!isFinite(value)) return '∞';
   if (value < 0) return '-' + formatNumber(-value, precision);
   if (value < 1000) return value.toLocaleString('en-US', { maximumFractionDigits: precision });
 
-  const suffixes = [
-    '', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc',
-    'Ud', 'Dd', 'Td', 'Qad', 'Qid', 'Sxd', 'Spd', 'Ocd', 'Nod', 'Vg'
-  ];
+  let exp = Math.floor(Math.log10(value));
+  let mantissa = value / Math.pow(10, exp);
+  let formattedMantissa = parseFloat(mantissa.toFixed(precision));
 
-  const i = Math.floor(Math.log10(value) / 3);
-  if (i >= suffixes.length) {
-    const exp = Math.floor(Math.log10(value));
-    const mantissa = (value / Math.pow(10, exp)).toFixed(precision);
-    return `${mantissa}e${exp}`;
+  if (formattedMantissa >= 10) {
+    formattedMantissa = 1;
+    exp += 1;
   }
 
-  const formatted = (value / Math.pow(10, i * 3)).toFixed(precision);
-  return `${formatted}${suffixes[i]}`;
+  if (formattedMantissa === 1) {
+    return `10^${exp}`;
+  }
+  return `${formattedMantissa} × 10^${exp}`;
 }
 
 export function formatInfinityValue(val: number, tier: 1 | 2 | 3 | 4 = 1): string {
