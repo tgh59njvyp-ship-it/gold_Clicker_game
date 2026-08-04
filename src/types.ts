@@ -117,14 +117,14 @@ export interface InfinityUpgrade {
   id: string;
   name: string;
   description: string;
-  currencyType: 'infinity1' | 'infinity2' | 'infinity3'; // ∞, ∞², ∞³
+  currencyType: 'ip' | 'infinity1' | 'infinity2' | 'infinity3'; // ip (Infinity Points), ∞, ∞², ∞³
   baseCost: number;
   costMultiplier: number;
   level: number;
   maxLevel?: number;
   multiplierPerLevel: number;
   iconName: string;
-  effectType: 'energy_mult' | 'auto_break' | 'exponent_boost' | 'gen_inf1' | 'gen_inf2';
+  effectType: 'energy_mult' | 'auto_break' | 'exponent_boost' | 'gen_inf1' | 'gen_inf2' | 'keep_upgrades' | 'break_infinity' | 'unlock_tier2' | 'unlock_tier3';
 }
 
 export type BuyMode = 1 | 10 | 100 | 'max';
@@ -133,6 +133,7 @@ export interface GameSaveData {
   energy: number;
   totalEnergyEarned: number;
   essence: number; // Ascension prestige currency
+  infinityPoints?: number; // IP (無限ポイント earned by reaching 10^308)
   infinities1?: number; // ∞ (Tier 1 Infinity count)
   infinities2?: number; // ∞² (Tier 2 Infinity Infinities count)
   infinities3?: number; // ∞³ (Tier 3 Hyper Infinities count)

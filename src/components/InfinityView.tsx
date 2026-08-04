@@ -7,12 +7,14 @@ import { Language, TRANSLATIONS, getItemText } from '../utils/i18n';
 interface InfinityViewProps {
   theme: ThemeConfig;
   energy: number;
+  infinityPoints: number; // IP
   infinities1: number; // ∞
   infinities2: number; // ∞²
   infinities3: number; // ∞³
   infinitiesOmega: number; // ∞^∞
   infinityUpgrades: InfinityUpgrade[];
   language?: Language;
+  onBigCrunch: () => void;
   onBreakInfinity: (tier: 1 | 2 | 3) => void;
   onBuyInfinityUpgrade: (upgradeId: string) => void;
 }
@@ -20,187 +22,121 @@ interface InfinityViewProps {
 export const InfinityView: React.FC<InfinityViewProps> = ({
   theme,
   energy,
+  infinityPoints,
   infinities1,
   infinities2,
   infinities3,
   infinitiesOmega,
   infinityUpgrades,
   language = 'ja',
+  onBigCrunch,
   onBreakInfinity,
   onBuyInfinityUpgrade,
 }) => {
   const t = TRANSLATIONS[language];
 
-  // Infinity Break Requirements
-  const inf1Req = 1e12; // Energy needed for Tier 1 ∞
-  const canBreak1 = energy >= inf1Req;
-  const pendingInf1 = canBreak1 ? Math.floor(Math.pow(energy / inf1Req, 0.35)) : 0;
+  const crunchReq = 1e308; // 10^308 (Infinity)
+  const canCrunch = energy >= crunchReq;
 
-  const inf2Req = 1e6; // ∞ needed for Tier 2 ∞²
-  const canBreak2 = infinities1 >= inf2Req;
-  const pendingInf2 = canBreak2 ? Math.floor(Math.pow(infinities1 / inf2Req, 0.35)) : 0;
-
-  const inf3Req = 1e6; // ∞² needed for Tier 3 ∞³
-  const canBreak3 = infinities2 >= inf3Req;
-  const pendingInf3 = canBreak3 ? Math.floor(Math.pow(infinities2 / inf3Req, 0.35)) : 0;
+  const tier2Unlocked = (infinityUpgrades.find((u) => u.id === 'inf_ip_tier2')?.level || 0) > 0;
+  const tier3Unlocked = (infinityUpgrades.find((u) => u.id === 'inf_ip_tier3')?.level || 0) > 0;
 
   return (
     <div className="w-full max-w-2xl mx-auto px-2 sm:px-4 py-3 flex flex-col gap-4 select-none flex-1 min-h-0 h-full overflow-y-auto pr-1">
       {/* Concept Header Banner */}
       <div className="relative p-4 rounded-2xl bg-gradient-to-r from-purple-950/80 via-black/90 to-amber-950/80 border border-[#d4af37]/40 shadow-2xl overflow-hidden shrink-0">
         <div className="absolute -top-10 -right-10 w-40 h-40 bg-[#d4af37]/10 rounded-full blur-2xl pointer-events-none" />
-        <div className="flex items-center gap-3 relative z-10">
-          <div className="p-3 rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/40 text-[#d4af37]">
-            <LucideIcons.Infinity size={30} className="animate-pulse" />
+        <div className="flex items-center justify-between relative z-10 gap-3">
+          <div className="flex items-center gap-3">
+            <div className="p-3 rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/40 text-[#d4af37]">
+              <LucideIcons.Infinity size={30} className="animate-pulse" />
+            </div>
+            <div>
+              <h2 className="text-base sm:text-lg font-bold font-serif text-amber-200 tracking-wide">
+                {language === 'ja' ? '無限集積マトリクス (Infinity Nexus)' : 'Infinity Nexus'}
+              </h2>
+              <p className="text-xs text-neutral-300 font-sans mt-0.5 leading-relaxed">
+                {language === 'ja'
+                  ? 'エネルギーが 10^308（無限）を超えると「ビッグ・クランチ」で無限ポイント (IP) を獲得できます！'
+                  : 'Reach 10^308 Energy (Infinity) to trigger Big Crunch and earn Infinity Points (IP)!'}
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-base sm:text-lg font-bold font-serif text-amber-200 tracking-wide">
-              {language === 'ja' ? '無限集積マトリクス (Infinity Nexus)' : 'Infinity Nexus'}
-            </h2>
-            <p className="text-xs text-neutral-300 font-sans mt-0.5 leading-relaxed">
-              {language === 'ja'
-                ? '目標は無限を集めること。そして「無限の無限」「無限の無限の無限」を超越する！'
-                : 'Collect Infinities, then Infinite Infinities, and transcend to Meta-Infinities!'}
-            </p>
+
+          <div className="px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-right shrink-0">
+            <span className="text-[10px] text-amber-300 font-sans uppercase block">Infinity Points</span>
+            <span className="text-amber-200 font-mono font-bold text-base sm:text-lg">
+              {formatNumber(infinityPoints)} IP
+            </span>
           </div>
         </div>
 
         {/* Hierarchy Progress Bar */}
         <div className="mt-4 pt-3 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-serif">
           <div className="p-2 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center">
-            <span className="text-[10px] text-neutral-400 font-sans uppercase">Tier 1: ∞</span>
-            <span className="text-amber-300 font-bold font-mono text-sm mt-0.5">
-              {formatInfinityValue(infinities1, 1)}
+            <span className="text-[10px] text-neutral-400 font-sans uppercase">Energy Status</span>
+            <span className={`font-mono font-bold text-xs sm:text-sm mt-0.5 ${canCrunch ? 'text-amber-300 animate-pulse' : 'text-neutral-200'}`}>
+              {formatNumber(energy)} / 10³⁰⁸
             </span>
           </div>
           <div className="p-2 rounded-xl bg-purple-900/20 border border-purple-500/30 flex flex-col items-center">
-            <span className="text-[10px] text-purple-300 font-sans uppercase">Tier 2: ∞²</span>
+            <span className="text-[10px] text-purple-300 font-sans uppercase">Tier 1: ∞</span>
             <span className="text-purple-200 font-bold font-mono text-sm mt-0.5">
-              {formatInfinityValue(infinities2, 2)}
+              {formatInfinityValue(infinities1, 1)}
             </span>
           </div>
-          <div className="p-2 rounded-xl bg-cyan-900/20 border border-cyan-500/30 flex flex-col items-center">
-            <span className="text-[10px] text-cyan-300 font-sans uppercase">Tier 3: ∞³</span>
+          <div className={`p-2 rounded-xl border flex flex-col items-center ${tier2Unlocked ? 'bg-cyan-900/20 border-cyan-500/30' : 'bg-neutral-900/40 border-white/5 opacity-50'}`}>
+            <span className="text-[10px] text-cyan-300 font-sans uppercase">Tier 2: ∞²</span>
             <span className="text-cyan-200 font-bold font-mono text-sm mt-0.5">
-              {formatInfinityValue(infinities3, 3)}
+              {tier2Unlocked ? formatInfinityValue(infinities2, 2) : (language === 'ja' ? '未開放' : 'Locked')}
             </span>
           </div>
-          <div className="p-2 rounded-xl bg-rose-900/20 border border-rose-500/30 flex flex-col items-center">
-            <span className="text-[10px] text-rose-300 font-sans uppercase">Omega: ∞^∞</span>
+          <div className={`p-2 rounded-xl border flex flex-col items-center ${tier3Unlocked ? 'bg-rose-900/20 border-rose-500/30' : 'bg-neutral-900/40 border-white/5 opacity-50'}`}>
+            <span className="text-[10px] text-rose-300 font-sans uppercase">Tier 3: ∞³</span>
             <span className="text-rose-200 font-bold font-mono text-sm mt-0.5">
-              {formatInfinityValue(infinitiesOmega, 4)}
+              {tier3Unlocked ? formatInfinityValue(infinities3, 3) : (language === 'ja' ? '未開放' : 'Locked')}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Break Infinity Action Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 shrink-0">
-        {/* Tier 1 Break */}
-        <div className="p-3 rounded-xl bg-[#121212]/90 border border-amber-500/30 flex flex-col justify-between gap-2 shadow-lg">
+      {/* Big Crunch Action Card */}
+      <div className="p-4 rounded-xl bg-gradient-to-r from-amber-950/40 via-purple-950/40 to-black border border-amber-500/40 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl shrink-0">
+        <div className="flex items-center gap-3">
+          <div className="p-3 rounded-xl bg-amber-500/20 border border-amber-500/50 text-amber-300">
+            <LucideIcons.Sparkles size={24} />
+          </div>
           <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-serif font-bold text-amber-300">Break ∞ (Tier 1)</span>
-              <LucideIcons.Zap size={14} className="text-amber-400" />
-            </div>
-            <p className="text-[11px] text-neutral-400 mt-1 leading-snug">
-              {language === 'ja'
-                ? `必要: 1.00B (1e12) エネルギー`
-                : `Req: 1.00B (1e12) Energy`}
+            <h3 className="text-sm sm:text-base font-bold font-serif text-amber-200">
+              {language === 'ja' ? 'ビッグ・クランチ (Big Crunch)' : 'Big Crunch'}
+            </h3>
+            <p className="text-xs text-neutral-300 mt-0.5">
+              {canCrunch
+                ? (language === 'ja' ? 'エネルギーが無限に達しました！宇宙を収縮させて無限ポイントを獲得できます。' : 'Energy has reached Infinity! Crunch the universe to earn Infinity Points.')
+                : (language === 'ja' ? 'エネルギーを 10^308 (1.00e308) まで蓄積してビッグ・クランチを実行してください。' : 'Accumulate Energy up to 10^308 (1.00e308) to perform Big Crunch.')}
             </p>
           </div>
-          <button
-            onClick={() => onBreakInfinity(1)}
-            disabled={!canBreak1}
-            className={`w-full py-2 px-3 rounded-lg text-xs font-serif font-bold transition-all flex items-center justify-center gap-1.5 ${
-              canBreak1
-                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-black shadow-lg shadow-amber-500/25 hover:brightness-110 active:scale-95'
-                : 'bg-white/5 text-neutral-500 border border-white/5 cursor-not-allowed'
-            }`}
-          >
-            <LucideIcons.Sparkles size={13} />
-            <span>
-              {canBreak1
-                ? `+${formatNumber(pendingInf1)} ∞ 獲得`
-                : language === 'ja'
-                ? 'エネルギー不足'
-                : 'Need Energy'}
-            </span>
-          </button>
         </div>
 
-        {/* Tier 2 Break */}
-        <div className="p-3 rounded-xl bg-[#121212]/90 border border-purple-500/30 flex flex-col justify-between gap-2 shadow-lg">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-serif font-bold text-purple-300">Break ∞² (Tier 2)</span>
-              <LucideIcons.Layers size={14} className="text-purple-400" />
-            </div>
-            <p className="text-[11px] text-neutral-400 mt-1 leading-snug">
-              {language === 'ja'
-                ? `必要: 1.00M (1e6) ∞`
-                : `Req: 1.00M (1e6) ∞`}
-            </p>
-          </div>
-          <button
-            onClick={() => onBreakInfinity(2)}
-            disabled={!canBreak2}
-            className={`w-full py-2 px-3 rounded-lg text-xs font-serif font-bold transition-all flex items-center justify-center gap-1.5 ${
-              canBreak2
-                ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg shadow-purple-500/25 hover:brightness-110 active:scale-95'
-                : 'bg-white/5 text-neutral-500 border border-white/5 cursor-not-allowed'
-            }`}
-          >
-            <LucideIcons.Sparkles size={13} />
-            <span>
-              {canBreak2
-                ? `+${formatNumber(pendingInf2)} ∞² 獲得`
-                : language === 'ja'
-                ? '∞ が不足'
-                : 'Need ∞'}
-            </span>
-          </button>
-        </div>
-
-        {/* Tier 3 Break */}
-        <div className="p-3 rounded-xl bg-[#121212]/90 border border-cyan-500/30 flex flex-col justify-between gap-2 shadow-lg">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-serif font-bold text-cyan-300">Break ∞³ (Tier 3)</span>
-              <LucideIcons.Infinity size={14} className="text-cyan-400" />
-            </div>
-            <p className="text-[11px] text-neutral-400 mt-1 leading-snug">
-              {language === 'ja'
-                ? `必要: 1.00M (1e6) ∞²`
-                : `Req: 1.00M (1e6) ∞²`}
-            </p>
-          </div>
-          <button
-            onClick={() => onBreakInfinity(3)}
-            disabled={!canBreak3}
-            className={`w-full py-2 px-3 rounded-lg text-xs font-serif font-bold transition-all flex items-center justify-center gap-1.5 ${
-              canBreak3
-                ? 'bg-gradient-to-r from-cyan-500 to-cyan-600 text-black shadow-lg shadow-cyan-500/25 hover:brightness-110 active:scale-95'
-                : 'bg-white/5 text-neutral-500 border border-white/5 cursor-not-allowed'
-            }`}
-          >
-            <LucideIcons.Sparkles size={13} />
-            <span>
-              {canBreak3
-                ? `+${formatNumber(pendingInf3)} ∞³ 獲得`
-                : language === 'ja'
-                ? '∞² が不足'
-                : 'Need ∞²'}
-            </span>
-          </button>
-        </div>
+        <button
+          onClick={onBigCrunch}
+          disabled={!canCrunch}
+          className={`px-5 py-3 rounded-xl text-xs sm:text-sm font-serif font-bold transition-all flex items-center gap-2 shrink-0 ${
+            canCrunch
+              ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-black shadow-lg shadow-amber-500/30 hover:brightness-110 active:scale-95'
+              : 'bg-white/5 text-neutral-500 border border-white/5 cursor-not-allowed'
+          }`}
+        >
+          <LucideIcons.RotateCcw size={16} />
+          <span>{language === 'ja' ? '+1 無限ポイント (IP) 獲得' : 'Crunch (+1 IP)'}</span>
+        </button>
       </div>
 
       {/* Infinity Upgrades Section */}
       <div className="flex flex-col gap-2.5 shrink-0">
         <h3 className="text-sm font-serif font-bold text-amber-200 flex items-center gap-2">
           <LucideIcons.Cpu size={16} className="text-[#d4af37]" />
-          <span>{language === 'ja' ? 'インフィニティ強化マトリクス' : 'Infinity Matrix Upgrades'}</span>
+          <span>{language === 'ja' ? '無限ポイント強化マトリクス' : 'Infinity Point Upgrades'}</span>
         </h3>
 
         <div className="flex flex-col gap-2">
@@ -208,19 +144,8 @@ export const InfinityView: React.FC<InfinityViewProps> = ({
             const isMaxed = upgrade.maxLevel !== undefined && upgrade.level >= upgrade.maxLevel;
             const cost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.level));
 
-            // Check affordability
-            let canAfford = false;
-            let currSymbol = '∞';
-            if (upgrade.currencyType === 'infinity1') {
-              canAfford = infinities1 >= cost && !isMaxed;
-              currSymbol = '∞';
-            } else if (upgrade.currencyType === 'infinity2') {
-              canAfford = infinities2 >= cost && !isMaxed;
-              currSymbol = '∞²';
-            } else {
-              canAfford = infinities3 >= cost && !isMaxed;
-              currSymbol = '∞³';
-            }
+            // Check affordability (using IP)
+            const canAfford = infinityPoints >= cost && !isMaxed;
 
             const IconComponent =
               (LucideIcons[upgrade.iconName as keyof typeof LucideIcons] as React.ComponentType<{ size?: number }>) ||
@@ -270,7 +195,7 @@ export const InfinityView: React.FC<InfinityViewProps> = ({
                   </span>
                   {!isMaxed && (
                     <span className="text-[10px] font-bold font-mono">
-                      {formatNumber(cost)} {currSymbol}
+                      {formatNumber(cost)} IP
                     </span>
                   )}
                 </button>

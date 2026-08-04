@@ -498,17 +498,29 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
     },
 
     // Infinity Upgrades
-    inf_upgrade_overclock: {
-      name: '無限オーバークロック',
-      description: 'レベルごとにすべてのエネルギー生産速度が +100% 増加。',
+    inf_ip_mult: {
+      name: '無限サージ・パワー',
+      description: 'レベルごとにすべてのエネルギー生産量が +500% 増加。',
     },
-    inf_upgrade_autobreak: {
-      name: '自動インフィニティ凝縮器',
-      description: 'エネルギーが無限閾値に達した際、自動的にブレイク・インフィニティを発動。',
+    inf_ip_keep: {
+      name: '継続性コア・マトリクス',
+      description: '10^308 のビッグ・クランチ時、基礎アップグレードの50%を維持。',
     },
-    inf_upgrade_multiverse: {
-      name: '無限×無限の触媒 (∞²)',
-      description: 'レベルごとに ∞ の獲得速度と生成倍率が +100% 増加。',
+    inf_ip_autobreak: {
+      name: '自動ビッグ・クランチ凝縮器',
+      description: 'エネルギーが 10^308（無限上限）に達した際、自動的にビッグ・クランチを発動。',
+    },
+    inf_ip_break_limit: {
+      name: '10^308 無限限界突破',
+      description: 'エネルギーが 10^308 を超えて上昇可能に！高次元エネルギーで獲得無限ポイントが指数関数的に増加。',
+    },
+    inf_ip_tier2: {
+      name: '無限の無限 (∞²) 次元開放',
+      description: '「無限を無限個集める」第2世代インフィニティ次元（∞²）を解放。',
+    },
+    inf_ip_tier3: {
+      name: 'ハイパー無限 (∞³) 次元開放',
+      description: '「無限を無限個の無限個集める」第3世代ハイパーインフィニティ次元（∞³）を解放。',
     },
     inf_upgrade_hyper_exponent: {
       name: '指数次元ハイパードライブ',
@@ -825,17 +837,29 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
     },
 
     // Infinity Upgrades
-    inf_upgrade_overclock: {
-      name: 'Infinity Overclock',
-      description: 'Increases ALL energy production by +100% per ∞ level.',
+    inf_ip_mult: {
+      name: 'Infinity Power Surge',
+      description: 'Increases total Energy output by +500% per IP level.',
     },
-    inf_upgrade_autobreak: {
-      name: 'Auto-Infinity Condenser',
-      description: 'Automatically triggers Break Infinity when reaching Infinity Threshold.',
+    inf_ip_keep: {
+      name: 'Continuity Matrix',
+      description: 'Retain 50% of generator levels when performing Big Crunch at 10^308.',
     },
-    inf_upgrade_multiverse: {
-      name: 'Infinite Infinities Catalyst (∞²)',
-      description: 'Multiplies ∞ gain rate by +100% per ∞² level.',
+    inf_ip_autobreak: {
+      name: 'Auto-Crunch Condenser',
+      description: 'Automatically triggers Big Crunch when Energy reaches 10^308 Infinity limit.',
+    },
+    inf_ip_break_limit: {
+      name: 'Break 10^308 Limit',
+      description: 'Allows Energy to exceed 10^308! Higher energy earns exponentially more Infinity Points.',
+    },
+    inf_ip_tier2: {
+      name: 'Unlock Infinite Infinities (∞²)',
+      description: 'Unlocks Tier 2 Dimension to gather "Infinities of Infinities" (∞²).',
+    },
+    inf_ip_tier3: {
+      name: 'Unlock Hyper Infinities (∞³)',
+      description: 'Unlocks Tier 3 Dimension to gather "Infinities of Infinities of Infinities" (∞³).',
     },
     inf_upgrade_hyper_exponent: {
       name: 'Exponential Hyper-Drive',

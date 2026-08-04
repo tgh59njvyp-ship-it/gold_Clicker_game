@@ -54,6 +54,7 @@ export default function App() {
   const [achievements, setAchievements] = useState<Achievement[]>(INITIAL_ACHIEVEMENTS);
   const [artifacts, setArtifacts] = useState<CosmicArtifact[]>(INITIAL_COSMIC_ARTIFACTS);
   const [researchList, setResearchList] = useState<QuantumResearch[]>(INITIAL_QUANTUM_RESEARCH);
+  const [infinityPoints, setInfinityPoints] = useState<number>(0);
   const [infinities1, setInfinities1] = useState<number>(0);
   const [infinities2, setInfinities2] = useState<number>(0);
   const [infinities3, setInfinities3] = useState<number>(0);
@@ -302,6 +303,7 @@ export default function App() {
         setEnergy(data.energy || 0);
         setTotalEnergyEarned(data.totalEnergyEarned || 0);
         setEssence(data.essence || 0);
+        if (data.infinityPoints !== undefined) setInfinityPoints(data.infinityPoints);
         if (data.infinities1 !== undefined) setInfinities1(data.infinities1);
         if (data.infinities2 !== undefined) setInfinities2(data.infinities2);
         if (data.infinities3 !== undefined) setInfinities3(data.infinities3);
@@ -443,6 +445,7 @@ export default function App() {
         energy,
         totalEnergyEarned,
         essence,
+        infinityPoints,
         infinities1,
         infinities2,
         infinities3,
@@ -648,6 +651,40 @@ export default function App() {
     sound.playUpgradeSound();
   };
 
+  const handleBigCrunch = () => {
+    sound.playSupernovaSound();
+    if (energy < 1e308) return;
+
+    const extra = energy > 1e308 ? Math.floor(Math.log10(energy) - 308) : 0;
+    const gainedIP = Math.max(1, 1 + extra);
+    setInfinityPoints((prev) => prev + gainedIP);
+
+    const tier2Up = infinityUpgrades.find((iu) => iu.id === 'inf_ip_tier2');
+    if (tier2Up && tier2Up.level > 0) {
+      setInfinities1((prev) => prev + 1);
+    }
+    const tier3Up = infinityUpgrades.find((iu) => iu.id === 'inf_ip_tier3');
+    if (tier3Up && tier3Up.level > 0) {
+      setInfinities2((prev) => prev + 1);
+    }
+
+    const keepUp = infinityUpgrades.find((iu) => iu.id === 'inf_ip_keep');
+    const keepRatio = keepUp && keepUp.level > 0 ? 0.5 : 0;
+
+    if (keepRatio > 0) {
+      setUpgrades((prev) =>
+        prev.map((u) => ({
+          ...u,
+          level: Math.floor(u.level * keepRatio),
+        }))
+      );
+    } else {
+      setUpgrades((prev) => prev.map((u) => ({ ...u, level: 0 })));
+    }
+
+    setEnergy(0);
+  };
+
   const handleBreakInfinity = (tier: 1 | 2 | 3) => {
     sound.playSupernovaSound();
     if (tier === 1) {
@@ -676,7 +713,10 @@ export default function App() {
 
     const cost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.level));
 
-    if (upgrade.currencyType === 'infinity1') {
+    if (upgrade.currencyType === 'ip') {
+      if (infinityPoints < cost) return;
+      setInfinityPoints((prev) => prev - cost);
+    } else if (upgrade.currencyType === 'infinity1') {
       if (infinities1 < cost) return;
       setInfinities1((prev) => prev - cost);
     } else if (upgrade.currencyType === 'infinity2') {
@@ -693,7 +733,7 @@ export default function App() {
     sound.playUpgradeSound();
   };
 
-  // Passive Infinity Cascade & Auto-Break Loop
+  // Passive Infinity Cascade & Auto-Crunch Loop
   useEffect(() => {
     const infInterval = setInterval(() => {
       // Omega Loop: Generate ∞² passively per second
@@ -702,10 +742,10 @@ export default function App() {
         setInfinities2((prev) => prev + omegaLoopUp.level);
       }
 
-      // Auto Break Infinity: Trigger when threshold reached
-      const autoBreakUp = infinityUpgrades.find((iu) => iu.id === 'inf_upgrade_autobreak');
-      if (autoBreakUp && autoBreakUp.level > 0 && energy >= 1e12) {
-        handleBreakInfinity(1);
+      // Auto Big Crunch: Trigger when 10^308 reached if auto-crunch unlocked
+      const autoCrunchUp = infinityUpgrades.find((iu) => iu.id === 'inf_ip_autobreak');
+      if (autoCrunchUp && autoCrunchUp.level > 0 && energy >= 1e308) {
+        handleBigCrunch();
       }
     }, 1000);
 
@@ -1181,12 +1221,14 @@ export default function App() {
               <InfinityView
                 theme={theme}
                 energy={energy}
+                infinityPoints={infinityPoints}
                 infinities1={infinities1}
                 infinities2={infinities2}
                 infinities3={infinities3}
                 infinitiesOmega={infinitiesOmega}
                 infinityUpgrades={infinityUpgrades}
                 language={language}
+                onBigCrunch={handleBigCrunch}
                 onBreakInfinity={handleBreakInfinity}
                 onBuyInfinityUpgrade={handleBuyInfinityUpgrade}
               />
