@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { ThemeConfig } from '../types';
+import { Language, TRANSLATIONS } from '../utils/i18n';
 
 interface FloatingText {
   id: number;
@@ -39,6 +40,7 @@ interface CoreCanvasProps {
   theme: ThemeConfig;
   comboStreak: number;
   isOverdrive: boolean;
+  language?: Language;
   onTapCore: (x: number, y: number) => { amount: number; isCrit: boolean };
 }
 
@@ -46,6 +48,7 @@ export const CoreCanvas: React.FC<CoreCanvasProps> = ({
   theme,
   comboStreak,
   isOverdrive,
+  language = 'ja',
   onTapCore,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -55,6 +58,8 @@ export const CoreCanvas: React.FC<CoreCanvasProps> = ({
   const particlesRef = useRef<Particle[]>([]);
   const shockwavesRef = useRef<Shockwave[]>([]);
   const orbitAngleRef = useRef(0);
+
+  const t = TRANSLATIONS[language];
 
   // Responsive Canvas Size with ResizeObserver
   useEffect(() => {
@@ -365,7 +370,7 @@ export const CoreCanvas: React.FC<CoreCanvasProps> = ({
   };
 
   return (
-    <div className="relative w-full h-full min-h-[320px] max-h-[460px] flex items-center justify-center select-none touch-none">
+    <div className="relative w-full flex-1 min-h-[200px] sm:min-h-[280px] max-h-[460px] flex items-center justify-center select-none touch-none h-full">
       <canvas
         ref={canvasRef}
         onClick={handleTap}
@@ -374,7 +379,7 @@ export const CoreCanvas: React.FC<CoreCanvasProps> = ({
       />
       {/* Visual Instruction Overlay if turn 0 */}
       <div className="absolute bottom-2 text-center text-xs tracking-[0.2em] font-serif uppercase text-[#d4af37]/80 pointer-events-none animate-pulse">
-        TAP THE CORE TO EXTRACT ENERGY
+        {t.tapInstruction}
       </div>
     </div>
   );

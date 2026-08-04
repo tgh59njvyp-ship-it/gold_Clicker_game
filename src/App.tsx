@@ -16,6 +16,8 @@ import {
   CelestialAnomaly,
 } from './types';
 import { sound } from './utils/audio';
+import { formatNumber } from './utils/format';
+import { Language, getItemText } from './utils/i18n';
 import { HeaderBar } from './components/HeaderBar';
 import { NavigationTabs, TabType } from './components/NavigationTabs';
 import { CoreCanvas } from './components/CoreCanvas';
@@ -27,7 +29,7 @@ import { AnomalyOverlay } from './components/AnomalyOverlay';
 import { ThemeModal } from './components/ThemeModal';
 import { StatsModal } from './components/StatsModal';
 import { OfflineModal } from './components/OfflineModal';
-import { Flame, Sparkles } from 'lucide-react';
+import { Flame, Sparkles, Volume2, VolumeX, Music, Palette, BarChart3, Globe } from 'lucide-react';
 
 const LOCAL_STORAGE_KEY = 'kinetic_core_clicker_save_v1';
 
@@ -43,6 +45,7 @@ export default function App() {
   const [achievements, setAchievements] = useState<Achievement[]>(INITIAL_ACHIEVEMENTS);
 
   const [themeId, setThemeId] = useState<ThemeId>('aurea');
+  const [language, setLanguage] = useState<Language>('ja');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [musicEnabled, setMusicEnabled] = useState<boolean>(false);
 
@@ -135,7 +138,8 @@ export default function App() {
         setEnergy(data.energy || 0);
         setTotalEnergyEarned(data.totalEnergyEarned || 0);
         setEssence(data.essence || 0);
-        setThemeId(data.themeId || 'aether');
+        setThemeId(data.themeId || 'aurea');
+        setLanguage(data.language || 'ja');
         setSoundEnabled(data.soundEnabled ?? true);
         setMusicEnabled(data.musicEnabled ?? false);
         sound.setSoundEnabled(data.soundEnabled ?? true);
@@ -234,6 +238,7 @@ export default function App() {
         ascensionPerks: perkLevels,
         achievementsUnlocked: unlockedAchievementIds,
         themeId,
+        language,
         soundEnabled,
         musicEnabled,
         stats,
@@ -244,7 +249,7 @@ export default function App() {
     }, 3000);
 
     return () => clearInterval(saveInterval);
-  }, [energy, totalEnergyEarned, essence, upgrades, skills, perks, achievements, themeId, soundEnabled, musicEnabled, stats]);
+  }, [energy, totalEnergyEarned, essence, upgrades, skills, perks, achievements, themeId, language, soundEnabled, musicEnabled, stats]);
 
   // --- Main Tick Game Loop (100ms precision) ---
   useEffect(() => {
@@ -613,22 +618,26 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen w-full bg-gradient-to-b ${theme.bgGradient} text-slate-100 flex flex-col justify-between font-sans relative overflow-x-hidden select-none`}
+      className={`h-screen w-full bg-gradient-to-b ${theme.bgGradient} text-slate-100 flex flex-col justify-between font-sans relative overflow-hidden select-none`}
     >
-      {/* Header Stat & Utility Bar */}
-      <HeaderBar
-        theme={theme}
-        energy={energy}
-        passivePerSec={getPassivePerSec()}
-        comboStreak={comboStreak}
-        comboMultiplier={getComboMultiplier()}
-        soundEnabled={soundEnabled}
-        musicEnabled={musicEnabled}
-        onToggleSound={handleToggleSound}
-        onToggleMusic={handleToggleMusic}
-        onOpenThemes={() => setShowThemes(true)}
-        onOpenStats={() => setShowStats(true)}
-      />
+      {/* Standard HeaderBar (Visible in Portrait mode) */}
+      <div className="shrink-0 landscape:hidden">
+        <HeaderBar
+          theme={theme}
+          energy={energy}
+          passivePerSec={getPassivePerSec()}
+          comboStreak={comboStreak}
+          comboMultiplier={getComboMultiplier()}
+          soundEnabled={soundEnabled}
+          musicEnabled={musicEnabled}
+          language={language}
+          onToggleSound={handleToggleSound}
+          onToggleMusic={handleToggleMusic}
+          onToggleLanguage={() => setLanguage((l) => (l === 'ja' ? 'en' : 'ja'))}
+          onOpenThemes={() => setShowThemes(true)}
+          onOpenStats={() => setShowStats(true)}
+        />
+      </div>
 
       {/* Golden Celestial Anomaly Overlay */}
       <AnomalyOverlay
@@ -637,106 +646,223 @@ export default function App() {
         onCatchAnomaly={handleCatchAnomaly}
       />
 
-      {/* Main Tab Content Display */}
-      <main className="flex-1 w-full max-w-xl mx-auto flex flex-col justify-center items-center py-2">
-        {activeTab === 'core' && (
-          <div className="w-full flex flex-col items-center justify-center gap-2">
-            {/* Quick Skill Bar on Core view */}
-            <div className="flex items-center justify-center gap-2 px-4 py-1.5 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-md">
-              {skills.map((skill) => {
-                const isActive = skill.activeRemaining > 0;
-                const isOnCd = skill.cooldownRemaining > 0 && !isActive;
+      {/* Main Content Layout - Single Column in Portrait, Side-by-Side Dual Pane in Landscape */}
+      <main className="flex-1 min-h-0 w-full max-w-5xl mx-auto flex flex-col landscape:flex-row overflow-hidden p-2 gap-2">
+        {/* Left Column (Core Canvas + Energy Stats in Landscape, OR Core view in Portrait) */}
+        <div
+          className={`
+            ${activeTab === 'core' ? 'flex flex-col flex-1 min-h-0 w-full items-center justify-center' : 'hidden landscape:flex landscape:flex-col landscape:w-[42%] landscape:min-h-0'}
+            gap-2
+          `}
+        >
+          {/* Landscape Compact Header Bar */}
+          <div className="hidden landscape:flex flex-col gap-1 p-2 rounded-xl bg-[#121212]/90 border border-white/10 backdrop-blur-md shrink-0 w-full">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div
+                  className="w-2 h-2 rounded-full animate-pulse shadow-[0_0_8px]"
+                  style={{ backgroundColor: theme.primary, boxShadow: `0 0 10px ${theme.primary}` }}
+                />
+                <h1 className="text-[10px] font-serif tracking-[0.2em] uppercase text-neutral-300 font-medium">
+                  KINETIC CORE
+                </h1>
+              </div>
 
-                return (
-                  <button
-                    key={skill.id}
-                    onClick={() => handleActivateSkill(skill.id)}
-                    disabled={!skill.unlocked || isOnCd}
-                    className={`relative p-2 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 ${
-                      isActive
-                        ? 'bg-cyan-500 text-slate-950 border-cyan-300 animate-pulse shadow-md'
-                        : skill.unlocked && !isOnCd
-                        ? 'bg-slate-800 text-cyan-300 border-cyan-500/30 hover:bg-slate-700'
-                        : 'bg-slate-900/60 text-slate-600 border-slate-800 cursor-not-allowed'
-                    }`}
-                  >
-                    <Sparkles size={14} />
-                    <span className="hidden sm:inline">{skill.name}</span>
-                    {isActive ? (
-                      <span className="text-[10px]">{Math.ceil(skill.activeRemaining)}s</span>
-                    ) : isOnCd ? (
-                      <span className="text-[10px] text-slate-500">
-                        {Math.ceil(skill.cooldownRemaining)}s
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
+              {/* Utility Icons */}
+              <div className="flex items-center gap-1 bg-white/5 px-2 py-0.5 rounded-full border border-white/10">
+                <button
+                  onClick={() => setLanguage((l) => (l === 'ja' ? 'en' : 'ja'))}
+                  className="p-1 rounded-full text-neutral-400 hover:text-[#d4af37] font-serif text-[10px] flex items-center gap-0.5"
+                  title="Toggle Language"
+                >
+                  <Globe size={13} />
+                  <span className="font-bold uppercase">{language}</span>
+                </button>
+                <button
+                  onClick={handleToggleSound}
+                  className={`p-1 rounded-full transition-colors ${
+                    soundEnabled ? 'text-[#d4af37]' : 'text-neutral-500'
+                  }`}
+                >
+                  {soundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
+                </button>
+                <button
+                  onClick={handleToggleMusic}
+                  className={`p-1 rounded-full transition-colors ${
+                    musicEnabled ? 'text-[#d4af37]' : 'text-neutral-500'
+                  }`}
+                >
+                  <Music size={13} />
+                </button>
+                <button
+                  onClick={() => setShowThemes(true)}
+                  className="p-1 rounded-full text-neutral-400 hover:text-[#d4af37]"
+                >
+                  <Palette size={13} />
+                </button>
+                <button
+                  onClick={() => setShowStats(true)}
+                  className="p-1 rounded-full text-neutral-400 hover:text-[#d4af37]"
+                >
+                  <BarChart3 size={13} />
+                </button>
+              </div>
             </div>
 
-            {/* Kinetic Core Interactive Canvas */}
+            {/* Score in Landscape */}
+            <div className="flex items-baseline justify-between px-1">
+              <div
+                className="text-2xl font-serif font-bold tracking-tight"
+                style={{
+                  color: theme.primary,
+                  textShadow: `0 0 15px ${theme.glow}`,
+                }}
+              >
+                {formatNumber(energy)}
+              </div>
+              <div className="text-[10px] font-serif text-[#d4af37]">
+                +{formatNumber(getPassivePerSec())}/s
+              </div>
+            </div>
+
+            {comboStreak > 0 && (
+              <div className="flex items-center gap-1 text-[10px] text-[#f3e5ab] font-serif">
+                <Flame size={12} className="text-[#d4af37]" />
+                <span>Combo {comboStreak}x ({getComboMultiplier().toFixed(1)}x)</span>
+              </div>
+            )}
+          </div>
+
+          {/* Quick Skill Bar */}
+          <div className="flex items-center justify-center gap-1.5 px-3 py-1 rounded-xl bg-[#121212]/80 border border-white/10 backdrop-blur-md shrink-0">
+            {skills.map((skill) => {
+              const isActive = skill.activeRemaining > 0;
+              const isOnCd = skill.cooldownRemaining > 0 && !isActive;
+              const itemText = getItemText(skill.id, language, skill.name, skill.description);
+
+              return (
+                <button
+                  key={skill.id}
+                  onClick={() => handleActivateSkill(skill.id)}
+                  disabled={!skill.unlocked || isOnCd}
+                  className={`relative px-2 py-1 rounded-lg text-[10px] font-serif transition-all border flex items-center gap-1 ${
+                    isActive
+                      ? 'bg-[#d4af37] text-black border-[#f3e5ab] font-bold animate-pulse'
+                      : skill.unlocked && !isOnCd
+                      ? 'bg-white/5 text-[#d4af37] border-[#d4af37]/30 hover:bg-white/10'
+                      : 'bg-white/[0.02] text-neutral-600 border-white/5 cursor-not-allowed'
+                  }`}
+                >
+                  <Sparkles size={12} />
+                  <span className="truncate max-w-[70px]">{itemText.name}</span>
+                  {isActive ? (
+                    <span className="font-sans text-[9px]">{Math.ceil(skill.activeRemaining)}s</span>
+                  ) : isOnCd ? (
+                    <span className="font-sans text-[9px] text-neutral-500">
+                      {Math.ceil(skill.cooldownRemaining)}s
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Kinetic Core Interactive Canvas */}
+          <div className="flex-1 min-h-0 w-full flex items-center justify-center">
             <CoreCanvas
               theme={theme}
               comboStreak={comboStreak}
               isOverdrive={isOverdriveActive}
+              language={language}
               onTapCore={handleTapCore}
             />
           </div>
-        )}
+        </div>
 
-        {activeTab === 'upgrades' && (
-          <UpgradesView
-            theme={theme}
-            energy={energy}
-            upgrades={upgrades}
-            onBuyUpgrade={handleBuyUpgrade}
-          />
-        )}
+        {/* Right Column (Tab Views in Landscape, OR selected Tab View in Portrait) */}
+        <div
+          className={`
+            ${activeTab !== 'core' ? 'flex flex-col flex-1 min-h-0 w-full' : 'hidden landscape:flex landscape:flex-col landscape:w-[58%] landscape:min-h-0'}
+            h-full overflow-hidden
+          `}
+        >
+          {/* Landscape Tab Navigation Bar */}
+          <div className="hidden landscape:block shrink-0 mb-1">
+            <NavigationTabs
+              theme={theme}
+              activeTab={activeTab === 'core' ? 'upgrades' : activeTab}
+              language={language}
+              onSelectTab={setActiveTab}
+              unclaimedAchievementsCount={unclaimedAchievementsCount}
+            />
+          </div>
 
-        {activeTab === 'skills' && (
-          <SkillsView
-            theme={theme}
-            energy={energy}
-            skills={skills}
-            onUnlockSkill={handleUnlockSkill}
-            onActivateSkill={handleActivateSkill}
-          />
-        )}
+          <div className="flex-1 min-h-0 h-full w-full overflow-hidden">
+            {(activeTab === 'upgrades' || (activeTab === 'core' && true)) && (
+              <div className={activeTab === 'core' ? 'hidden landscape:block h-full' : 'h-full'}>
+                <UpgradesView
+                  theme={theme}
+                  energy={energy}
+                  upgrades={upgrades}
+                  language={language}
+                  onBuyUpgrade={handleBuyUpgrade}
+                />
+              </div>
+            )}
 
-        {activeTab === 'ascension' && (
-          <AscensionView
-            theme={theme}
-            energy={energy}
-            totalEnergyEarned={totalEnergyEarned}
-            essence={essence}
-            perks={perks}
-            onTriggerSupernova={handleTriggerSupernova}
-            onBuyPerk={handleBuyPerk}
-          />
-        )}
+            {activeTab === 'skills' && (
+              <SkillsView
+                theme={theme}
+                energy={energy}
+                skills={skills}
+                language={language}
+                onUnlockSkill={handleUnlockSkill}
+                onActivateSkill={handleActivateSkill}
+              />
+            )}
 
-        {activeTab === 'achievements' && (
-          <AchievementsView
-            theme={theme}
-            achievements={achievements}
-            stats={stats}
-            onClaimReward={handleClaimAchievementReward}
-          />
-        )}
+            {activeTab === 'ascension' && (
+              <AscensionView
+                theme={theme}
+                energy={energy}
+                totalEnergyEarned={totalEnergyEarned}
+                essence={essence}
+                perks={perks}
+                language={language}
+                onTriggerSupernova={handleTriggerSupernova}
+                onBuyPerk={handleBuyPerk}
+              />
+            )}
+
+            {activeTab === 'achievements' && (
+              <AchievementsView
+                theme={theme}
+                achievements={achievements}
+                stats={stats}
+                language={language}
+                onClaimReward={handleClaimAchievementReward}
+              />
+            )}
+          </div>
+        </div>
       </main>
 
-      {/* Bottom Segment Navigation Tabs */}
-      <NavigationTabs
-        theme={theme}
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        unclaimedAchievementsCount={unclaimedAchievementsCount}
-      />
+      {/* Bottom Navigation Tabs (Visible in Portrait mode) */}
+      <div className="shrink-0 landscape:hidden">
+        <NavigationTabs
+          theme={theme}
+          activeTab={activeTab}
+          language={language}
+          onSelectTab={setActiveTab}
+          unclaimedAchievementsCount={unclaimedAchievementsCount}
+        />
+      </div>
 
       {/* Theme Selector Modal */}
       {showThemes && (
         <ThemeModal
           currentThemeId={themeId}
+          language={language}
           onSelectTheme={(id) => {
             setThemeId(id);
             setShowThemes(false);
@@ -751,6 +877,7 @@ export default function App() {
           stats={stats}
           totalEnergyEarned={totalEnergyEarned}
           essence={essence}
+          language={language}
           onClose={() => setShowStats(false)}
           onExportSave={handleExportSave}
           onImportSave={handleImportSave}
@@ -763,6 +890,7 @@ export default function App() {
         <OfflineModal
           timeAwaySeconds={offlineData.timeAway}
           earnedEnergy={offlineData.earned}
+          language={language}
           onClaim={() => {
             setEnergy((prev) => prev + offlineData.earned);
             setTotalEnergyEarned((prev) => prev + offlineData.earned);

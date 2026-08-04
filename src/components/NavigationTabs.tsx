@@ -1,12 +1,14 @@
 import React from 'react';
 import { Target, Zap, Sparkles, RotateCcw, Award } from 'lucide-react';
 import { ThemeConfig } from '../types';
+import { Language, TRANSLATIONS } from '../utils/i18n';
 
 export type TabType = 'core' | 'upgrades' | 'skills' | 'ascension' | 'achievements';
 
 interface NavigationTabsProps {
   theme: ThemeConfig;
   activeTab: TabType;
+  language?: Language;
   onSelectTab: (tab: TabType) => void;
   unclaimedAchievementsCount: number;
 }
@@ -14,19 +16,22 @@ interface NavigationTabsProps {
 export const NavigationTabs: React.FC<NavigationTabsProps> = ({
   theme,
   activeTab,
+  language = 'ja',
   onSelectTab,
   unclaimedAchievementsCount,
 }) => {
+  const t = TRANSLATIONS[language];
+
   const tabs = [
-    { id: 'core' as TabType, label: 'Core', icon: Target },
-    { id: 'upgrades' as TabType, label: 'Upgrades', icon: Zap },
-    { id: 'skills' as TabType, label: 'Skills', icon: Sparkles },
-    { id: 'ascension' as TabType, label: 'Supernova', icon: RotateCcw },
-    { id: 'achievements' as TabType, label: 'Badges', icon: Award, badge: unclaimedAchievementsCount },
+    { id: 'core' as TabType, label: t.tabCore, icon: Target },
+    { id: 'upgrades' as TabType, label: t.tabUpgrades, icon: Zap },
+    { id: 'skills' as TabType, label: t.tabSkills, icon: Sparkles },
+    { id: 'ascension' as TabType, label: t.tabAscension, icon: RotateCcw },
+    { id: 'achievements' as TabType, label: t.tabBadges, icon: Award, badge: unclaimedAchievementsCount },
   ];
 
   return (
-    <nav className="w-full max-w-xl mx-auto px-4 py-2 select-none sticky bottom-0 z-30 bg-[#0a0a0a]/95 backdrop-blur-xl border-t border-white/10">
+    <nav className="w-full max-w-xl mx-auto px-2 sm:px-4 py-2 select-none sticky bottom-0 z-30 bg-[#0a0a0a]/95 backdrop-blur-xl border-t border-white/10">
       <div className="flex items-center justify-around bg-[#121212]/90 p-1.5 rounded-xl border border-white/10 shadow-2xl shadow-black">
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -36,7 +41,7 @@ export const NavigationTabs: React.FC<NavigationTabsProps> = ({
             <button
               key={tab.id}
               onClick={() => onSelectTab(tab.id)}
-              className={`relative flex flex-col items-center justify-center py-2 px-3 rounded-lg transition-all duration-200 ${
+              className={`relative flex flex-col items-center justify-center py-1.5 px-2.5 sm:px-3 rounded-lg transition-all duration-200 ${
                 isActive
                   ? 'text-[#d4af37] bg-white/5 border border-[#d4af37]/30 font-medium'
                   : 'text-neutral-400 hover:text-neutral-200 hover:bg-white/5 border border-transparent font-normal'
@@ -60,7 +65,7 @@ export const NavigationTabs: React.FC<NavigationTabsProps> = ({
                 }}
               />
 
-              <span className="text-[10px] uppercase tracking-[0.15em] mt-1 font-serif">{tab.label}</span>
+              <span className="text-[10px] uppercase tracking-[0.1em] mt-1 font-serif">{tab.label}</span>
 
               {/* Badge dot if unclaimed rewards */}
               {tab.badge !== undefined && tab.badge > 0 && (

@@ -2,24 +2,29 @@ import React from 'react';
 import { X, Check } from 'lucide-react';
 import { THEMES } from '../data/gameData';
 import { ThemeConfig, ThemeId } from '../types';
+import { Language, TRANSLATIONS } from '../utils/i18n';
 
 interface ThemeModalProps {
   currentThemeId: ThemeId;
+  language?: Language;
   onSelectTheme: (themeId: ThemeId) => void;
   onClose: () => void;
 }
 
 export const ThemeModal: React.FC<ThemeModalProps> = ({
   currentThemeId,
+  language = 'ja',
   onSelectTheme,
   onClose,
 }) => {
+  const t = TRANSLATIONS[language];
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md select-none">
       <div className="w-full max-w-sm rounded-xl bg-[#121212] border border-white/10 p-5 shadow-2xl flex flex-col gap-4">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
-          <h3 className="text-sm font-serif uppercase tracking-[0.15em] font-medium text-neutral-100">Cosmic Palette</h3>
+          <h3 className="text-sm font-serif uppercase tracking-[0.15em] font-medium text-neutral-100">{t.themeTitle}</h3>
           <button
             onClick={onClose}
             className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-white/5"
