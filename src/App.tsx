@@ -99,11 +99,12 @@ export default function App() {
       }
     });
 
-    // Quantum Research: Dark Matter Theory (+50%/level to base output)
-    const darkMatterRes = researchList.find((r) => r.id === 'research_dark_matter');
-    if (darkMatterRes && darkMatterRes.level > 0) {
-      basePower *= (1 + darkMatterRes.level * darkMatterRes.multiplierPerLevel);
-    }
+    // Apply all global multiplier research
+    researchList.forEach((r) => {
+      if (r.effectType === 'global_multiplier' && r.level > 0) {
+        basePower *= (1 + r.level * r.multiplierPerLevel);
+      }
+    });
 
     // Quantum Research: Quantum Tap Matrix (+5% of total base passive per level to tap)
     const hyperTapsRes = researchList.find((r) => r.id === 'research_hyper_taps');
@@ -149,13 +150,15 @@ export default function App() {
     const essencePerPiece = 0.10 + (stardustCatPerk ? stardustCatPerk.level * 0.03 : 0) + extraStardust;
     const essenceMult = 1 + essence * essencePerPiece;
 
-    const overdriveSkill = skills.find((s) => s.id === 'skill_overdrive');
     const warpDrivePerk = perks.find((p) => p.id === 'perk_warp_drive');
     const warpMult = 1 + (warpDrivePerk ? warpDrivePerk.level * 0.25 : 0);
 
-    const skillMult = overdriveSkill && overdriveSkill.activeRemaining > 0
-      ? overdriveSkill.multiplierEffect * warpMult
-      : 1;
+    let skillMult = 1;
+    skills.forEach((s) => {
+      if (s.activeRemaining > 0 && s.multiplierEffect > 1) {
+        skillMult *= (s.multiplierEffect * warpMult);
+      }
+    });
 
     // Artifact: Chrono Compass (+50% all power)
     const chronoArt = artifacts.find((a) => a.id === 'artifact_chrono_compass' && a.unlocked);
@@ -171,6 +174,9 @@ export default function App() {
     const inf3Mult = 1 + infinities3 * 20.0;
     const infOmegaMult = 1 + infinitiesOmega * 200.0;
 
+    const ipMultUp = infinityUpgrades.find((u) => u.id === 'inf_ip_mult');
+    const ipMult = 1 + (ipMultUp ? ipMultUp.level * ipMultUp.multiplierPerLevel : 0);
+
     const overclockUp = infinityUpgrades.find((u) => u.id === 'inf_upgrade_overclock');
     const overclockMult = 1 + (overclockUp ? overclockUp.level * overclockUp.multiplierPerLevel : 0);
 
@@ -178,7 +184,7 @@ export default function App() {
     const expBonus = hyperExpUp ? hyperExpUp.level * 0.05 : 0;
 
     let total = Math.floor(
-      basePower * coreMult * perkMult * hyperMult * overlordMult * omegaMult * essenceMult * skillMult * chronoMult * omegaCubeMult * inf1Mult * inf2Mult * inf3Mult * infOmegaMult * overclockMult
+      basePower * coreMult * perkMult * hyperMult * overlordMult * omegaMult * essenceMult * skillMult * chronoMult * omegaCubeMult * inf1Mult * inf2Mult * inf3Mult * infOmegaMult * overclockMult * ipMult
     );
 
     if (expBonus > 0 && total > 1) {
@@ -196,11 +202,12 @@ export default function App() {
       }
     });
 
-    // Quantum Research: Dark Matter Theory (+50%/level to base output)
-    const darkMatterRes = researchList.find((r) => r.id === 'research_dark_matter');
-    if (darkMatterRes && darkMatterRes.level > 0) {
-      basePassive *= (1 + darkMatterRes.level * darkMatterRes.multiplierPerLevel);
-    }
+    // Apply all global multiplier research
+    researchList.forEach((r) => {
+      if (r.effectType === 'global_multiplier' && r.level > 0) {
+        basePassive *= (1 + r.level * r.multiplierPerLevel);
+      }
+    });
 
     const coreGenesisPerk = perks.find((p) => p.id === 'perk_core_ignition');
     const coreMult = 1 + (coreGenesisPerk ? coreGenesisPerk.level * coreGenesisPerk.multiplierPerLevel : 0);
@@ -228,13 +235,15 @@ export default function App() {
     const essencePerPiece = 0.10 + (stardustCatPerk ? stardustCatPerk.level * 0.03 : 0) + extraStardust;
     const essenceMult = 1 + essence * essencePerPiece;
 
-    const novaSkill = skills.find((s) => s.id === 'skill_novaburst');
     const warpDrivePerk = perks.find((p) => p.id === 'perk_warp_drive');
     const warpMult = 1 + (warpDrivePerk ? warpDrivePerk.level * 0.25 : 0);
 
-    const skillMult = novaSkill && novaSkill.activeRemaining > 0
-      ? novaSkill.multiplierEffect * warpMult
-      : 1;
+    let skillMult = 1;
+    skills.forEach((s) => {
+      if (s.activeRemaining > 0 && s.multiplierEffect > 1) {
+        skillMult *= (s.multiplierEffect * warpMult);
+      }
+    });
 
     // Artifact: Chrono Compass (+50% all power)
     const chronoArt = artifacts.find((a) => a.id === 'artifact_chrono_compass' && a.unlocked);
@@ -250,6 +259,9 @@ export default function App() {
     const inf3Mult = 1 + infinities3 * 20.0;
     const infOmegaMult = 1 + infinitiesOmega * 200.0;
 
+    const ipMultUp = infinityUpgrades.find((u) => u.id === 'inf_ip_mult');
+    const ipMult = 1 + (ipMultUp ? ipMultUp.level * ipMultUp.multiplierPerLevel : 0);
+
     const overclockUp = infinityUpgrades.find((u) => u.id === 'inf_upgrade_overclock');
     const overclockMult = 1 + (overclockUp ? overclockUp.level * overclockUp.multiplierPerLevel : 0);
 
@@ -257,7 +269,7 @@ export default function App() {
     const expBonus = hyperExpUp ? hyperExpUp.level * 0.05 : 0;
 
     let total = Math.floor(
-      basePassive * coreMult * perkMult * astralMult * passiveCritMult * overlordMult * omegaMult * essenceMult * skillMult * chronoMult * omegaCubeMult * inf1Mult * inf2Mult * inf3Mult * infOmegaMult * overclockMult
+      basePassive * coreMult * perkMult * astralMult * passiveCritMult * overlordMult * omegaMult * essenceMult * skillMult * chronoMult * omegaCubeMult * inf1Mult * inf2Mult * inf3Mult * infOmegaMult * overclockMult * ipMult
     );
 
     if (expBonus > 0 && total > 1) {

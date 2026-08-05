@@ -496,6 +496,18 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
       name: '特異点エネルギー抽出',
       description: 'スーパーノヴァ転生時に獲得できる Celestial Essence がレベルごとに +25% 増加。',
     },
+    research_hyperdimensional_resonance: {
+      name: '高次元ハイパー共鳴研究',
+      description: '次元のフィードバックループを構築し、全エネルギー産出量をレベルごとに +200% 増加。',
+    },
+    research_subspace_catalyst: {
+      name: 'クロノス・オーバーダイブ陣',
+      description: '10^48 の壁を突破！全自動生成エネルギーをレベルごとに +500% 増幅。',
+    },
+    research_singularity_overflow: {
+      name: '特異点クォンタム・バースト',
+      description: 'レベルごとに全エネルギー生産速度を 10倍（+900%）に指数爆発！',
+    },
 
     // Infinity Upgrades
     inf_ip_mult: {
@@ -834,6 +846,18 @@ export const ITEM_TRANSLATIONS: Record<Language, Record<string, ItemTranslation>
     research_singularity_harvest: {
       name: 'Singularity Extraction',
       description: 'Increases Celestial Essence gained on Supernova by +25% per level.',
+    },
+    research_hyperdimensional_resonance: {
+      name: 'Hyperdimensional Resonance',
+      description: 'Generates a sub-dimensional feedback loop (+200% total output per level).',
+    },
+    research_subspace_catalyst: {
+      name: 'Chronos Overdrive Array',
+      description: 'Overcharges all passive generators (+500% energy output per level).',
+    },
+    research_singularity_overflow: {
+      name: 'Singularity Quantum Burst',
+      description: 'Multiplies total output by x10 (+900%) per level.',
     },
 
     // Infinity Upgrades
